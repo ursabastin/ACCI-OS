@@ -1,0 +1,181 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users/{userId}/profile
+// Document ID: main
+// Fields:
+//   - uid: string (required, immutable, matches userId)
+//   - email: string (required, valid email format, <= 254 chars)
+//   - displayName: string (required, 1..80 chars)
+//   - batch: string (required, one of 'B1'..'B6')
+//   - updatedAt: number (required, positive epoch ms)
+//   - createdAt: number (optional, positive epoch ms)
+//
+// Collection: users/{userId}/sync_docs
+// Document ID: {table}__{recordId}
+// Fields:
+//   - uid: string (required, immutable, matches userId)
+//   - table: string (required, valid SyncTableKey)
+//   - recordId: string (required, 1..128 chars)
+//   - serverSeq: number (required, positive integer/ms cursor)
+//   - updatedAt: number (required, positive epoch ms)
+//   - deviceId: string (required, 1..64 chars)
+//   - payload: map (required, synced record object)
+//
+// Collection: users/{userId}/media_blobs
+// Document ID: {sha256}
+// Fields:
+//   - uid: string (required, immutable, matches userId)
+//   - sha256: string (required, 16..128 chars)
+//   - mimeType: string (required, 3..80 chars)
+//   - fileName: string (required, 1..180 chars)
+//   - base64Data: string (required, 1..900000 chars)
+//   - updatedAt: number (required, positive epoch ms)
+//
+// Collection: users/{userId}/sync_meta
+// Document ID: cursor
+// Fields:
+//   - uid: string (required, immutable, matches userId)
+//   - latestSeq: number (required, >= 0)
+//   - lastDeviceId: string (required, 1..64 chars)
+//   - updatedAt: number (required, positive epoch ms)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny everything outside explicitly authorized user paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidMatches(userId) {
+      return request.resource.data.uid is string &&
+        request.resource.data.uid == userId &&
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return resource == null ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidTable(t) {
+      return t in [
+        'semesters',
+        'subjects',
+        'units',
+        'topics',
+        'labAssignments',
+        'assessments',
+        'notes',
+        'attachments',
+        'timetableSlots',
+        'attendanceLogs',
+        'portalTrackers',
+        'mcqBanks',
+        'mcqQuestions',
+        'mcqAttempts'
+      ];
+    }
+
+    function isValidProfile(userId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['uid', 'email', 'displayName', 'batch', 'updatedAt']) &&
+        d.keys().hasOnly(['uid', 'email', 'displayName', 'batch', 'updatedAt', 'createdAt', 'platform']) &&
+        uidMatches(userId) &&
+        uidNotModified() &&
+        isValidEmail(d.email) &&
+        d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 80 &&
+        d.batch in ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'] &&
+        d.updatedAt is number && d.updatedAt > 0;
+    }
+
+    function isValidSyncDoc(userId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['uid', 'table', 'recordId', 'serverSeq', 'updatedAt', 'deviceId', 'payload']) &&
+        d.keys().hasOnly(['uid', 'table', 'recordId', 'serverSeq', 'updatedAt', 'deviceId', 'payload']) &&
+        uidMatches(userId) &&
+        uidNotModified() &&
+        isValidTable(d.table) &&
+        d.recordId is string && d.recordId.size() >= 1 && d.recordId.size() <= 128 &&
+        d.serverSeq is number && d.serverSeq > 0 &&
+        d.updatedAt is number && d.updatedAt > 0 &&
+        d.deviceId is string && d.deviceId.size() >= 1 && d.deviceId.size() <= 64 &&
+        d.payload is map;
+    }
+
+    function isValidMediaBlob(userId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['uid', 'sha256', 'mimeType', 'fileName', 'base64Data', 'updatedAt']) &&
+        d.keys().hasOnly(['uid', 'sha256', 'mimeType', 'fileName', 'base64Data', 'updatedAt']) &&
+        uidMatches(userId) &&
+        uidNotModified() &&
+        d.sha256 is string && d.sha256.size() >= 16 && d.sha256.size() <= 128 &&
+        d.mimeType is string && d.mimeType.size() >= 3 && d.mimeType.size() <= 80 &&
+        d.fileName is string && d.fileName.size() >= 1 && d.fileName.size() <= 180 &&
+        d.base64Data is string && d.base64Data.size() >= 1 && d.base64Data.size() <= 900000 &&
+        d.updatedAt is number && d.updatedAt > 0;
+    }
+
+    function isValidCursor(userId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['uid', 'latestSeq', 'lastDeviceId', 'updatedAt']) &&
+        d.keys().hasOnly(['uid', 'latestSeq', 'lastDeviceId', 'updatedAt']) &&
+        uidMatches(userId) &&
+        uidNotModified() &&
+        d.latestSeq is number && d.latestSeq >= 0 &&
+        d.lastDeviceId is string && d.lastDeviceId.size() >= 1 && d.lastDeviceId.size() <= 64 &&
+        d.updatedAt is number && d.updatedAt > 0;
+    }
+
+    // ---------------------------------------------------------------
+    // Owner-Only User Sync Collections
+    // ---------------------------------------------------------------
+    match /users/{userId}/profile/{profileDoc} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidProfile(userId);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/sync_docs/{docId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidSyncDoc(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/media_blobs/{sha256} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidMediaBlob(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/sync_meta/{metaDoc} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidCursor(userId);
+      allow delete: if false;
+    }
+  }
+}

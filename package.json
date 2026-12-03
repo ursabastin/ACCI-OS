@@ -1,0 +1,17 @@
+{
+  "name": "bca-tracker-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/core",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "test": "npm test --workspace=@bca/core",
+    "dev:desktop": "npm run dev --workspace=@bca/desktop",
+    "build:desktop": "npm run build --workspace=@bca/desktop",
+    "tauri:dev": "npm run tauri dev --workspace=@bca/desktop",
+    "tauri:build": "npm run tauri build --workspace=@bca/desktop",
+    "seed:sem1": "py scripts/build_sem1_pack.py"
+  }
+}

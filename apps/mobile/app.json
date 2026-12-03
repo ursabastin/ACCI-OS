@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "BCA Command Center",
+    "slug": "bca-command-center",
+    "version": "1.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "splash": {
+      "image": "./assets/brand-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F4EF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.garware.bcatracker",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Capture whiteboard, notebook, and lab workbook photos offline for automatic sync.",
+        "NSPhotoLibraryUsageDescription": "Attach saved notes and lab circuit photos to your Semester 1 subjects."
+      }
+    },
+    "android": {
+      "package": "in.garware.bcatracker",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F6F4EF"
+      },
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "ACCESS_NETWORK_STATE",
+        "INTERNET"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow BCA Command Center to take offline photos of whiteboards and lab workbooks."
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F6F4EF;
+  --bg-sidebar: #EFECE4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #FAF8F4;
+  --border-hairline: #E6E1D6;
+  --border-strong: #D6CFC2;
+  --ink-primary: #1C1917;
+  --ink-secondary: #57534E;
+  --ink-muted: #8A8279;
+  --accent-moss: #2D4F38;
+  --accent-moss-hover: #223D2B;
+  --accent-moss-tint: #EBF2ED;
+  --accent-clay: #B2542D;
+  --accent-clay-tint: #FAEDE7;
+  --accent-ochre: #9A6B16;
+  --accent-ochre-tint: #FBF4E4;
+  --accent-slate: #365369;
+  --accent-slate-tint: #EDF3F7;
+  --accent-brick: #9E3631;
+  --accent-brick-tint: #FBECEB;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: "Inter", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #D6CFC2 transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial Markdown Prose Styling for Notes & 302 EVS Slides */
+.editorial-prose {
+  color: #292524;
+  font-size: 0.9375rem;
+  line-height: 1.72;
+}
+.editorial-prose h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1C1917;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #E6E1D6;
+}
+.editorial-prose h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #1C1917;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #F0ECE3;
+}
+.editorial-prose h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2D4F38;
+  margin-top: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+.editorial-prose p {
+  margin-bottom: 0.75rem;
+}
+.editorial-prose ul,
+.editorial-prose ol {
+  margin: 0.5rem 0 0.9rem 1.25rem;
+}
+.editorial-prose ul {
+  list-style-type: disc;
+}
+.editorial-prose ol {
+  list-style-type: decimal;
+}
+.editorial-prose li {
+  margin-bottom: 0.3rem;
+}
+.editorial-prose strong {
+  color: #1C1917;
+  font-weight: 600;
+}
+.editorial-prose blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #2D4F38;
+  background-color: #FAF8F4;
+  border-radius: 0 8px 8px 0;
+  color: #44403C;
+}
+.editorial-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+  border: 1px solid #E6E1D6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.editorial-prose thead {
+  background-color: #F6F4EF;
+}
+.editorial-prose th {
+  text-align: left;
+  font-weight: 600;
+  color: #1C1917;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #E6E1D6;
+}
+.editorial-prose td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid #F0ECE3;
+  vertical-align: top;
+}
+.editorial-prose pre {
+  background-color: #F6F4EF;
+  border: 1px solid #E6E1D6;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  color: #1C1917;
+  margin: 0.9rem 0;
+}
+.editorial-prose code:not(pre code) {
+  background-color: #F3EFE7;
+  border: 1px solid #E6E1D6;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.82em;
+  color: #2D4F38;
+}
+.editorial-prose hr {
+  border: 0;
+  border-top: 1px solid #E6E1D6;
+  margin: 1.5rem 0;
+}

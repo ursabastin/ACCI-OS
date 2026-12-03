@@ -1,0 +1,29 @@
+name: Build Installable Apps (Windows .exe & Android .apk)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install & Test Core
+        working-directory: bca-tracker-app
+        run: |
+          npm install
+          npm test
+      - name: Build Windows Installer (.exe)
+        working-directory: bca-tracker-app
+        run: npm run dist:win --workspace=@bca/desktop
+      - name: Upload Windows .exe Installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: BCA-Command-Center-Windows-Installer
+          path: bca-tracker-app/apps/desktop/release/*.exe

@@ -1,0 +1,34 @@
+# Dependencies & caches
+node_modules/
+.expo/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+
+# Build outputs & release installers
+dist/
+dist-web/
+release/
+releases/
+apps/desktop/src-tauri/target/
+apps/mobile/android/.gradle/
+apps/mobile/android/build/
+apps/mobile/android/app/build/
+apps/mobile/android/app/.cxx/
+apps/mobile/android/local.properties
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+apps/desktop/.env
+apps/mobile/.env
+*.pem
+*.key
+*.p12
+*.jks
+id_rsa*
+credentials.json
+*-firebase-adminsdk-*.json
