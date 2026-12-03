@@ -2,11 +2,11 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  Calendar,
   CheckCircle2,
-  Clock,
   Dumbbell,
   FlaskConical,
+  RotateCcw,
+  ShieldCheck,
   Sparkles,
   Zap,
 } from 'lucide-react';
@@ -14,46 +14,45 @@ import {
   computePtAttendanceStats,
   computeSemesterSgpa,
   type AppDatabaseSnapshot,
-  type DayOfWeek,
+  type AttendanceStatus,
 } from '@bca/core';
 import { SectionHeader, StatCard, StatusBadge, SurfaceCard } from './ui/Primitives';
 
 interface Props {
   db: AppDatabaseSnapshot;
   selectedBatch: string;
+  division: string;
+  targetSgpa: number;
   pendingRows: number;
   pendingPhotos: number;
   onNavigate: (tab: string) => void;
   onSyncNow: () => void;
   onUpdatePortal: (id: string, lessons: number) => void;
+  onLogAttendance: (
+    subjectId: string,
+    dateIso: string,
+    slotType: 'lecture' | 'practical' | 'pt',
+    status: AttendanceStatus,
+  ) => void;
+  onUndoPtAttendance: () => void;
 }
-
-const DAY_NAMES: DayOfWeek[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function DashboardView({
   db,
   selectedBatch,
+  division,
+  targetSgpa,
   pendingRows,
   pendingPhotos,
   onNavigate,
   onSyncNow,
   onUpdatePortal,
+  onLogAttendance,
+  onUndoPtAttendance,
 }: Props) {
   const sppu = computeSemesterSgpa(db.subjects, db.assessments, db.labAssignments, 'SPPU_80_O');
   const strict = computeSemesterSgpa(db.subjects, db.assessments, db.labAssignments, 'STRICT_90_O');
-
-  const jsDay = new Date().getDay();
-  const todayKey: DayOfWeek = jsDay === 0 ? 'Mon' : DAY_NAMES[Math.min(5, jsDay - 1)];
-  const todaySlots = db.timetableSlots
-    .filter(
-      (s) =>
-        !s.deletedAt &&
-        s.dayOfWeek === todayKey &&
-        (s.batch === 'ALL' || s.batch === selectedBatch),
-    )
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
-
-  const subMap = new Map(db.subjects.map((s) => [s.id, s]));
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   const masteredTopics = db.topics.filter(
     (t) => t.status === 'revised' || t.status === 'exam_ready',
@@ -85,7 +84,7 @@ export function DashboardView({
         <StatCard
           label="Projected SGPA"
           value={sppu.sgpa.toFixed(2)}
-          sublabel={`Grade ${sppu.overallGrade.letter} (${sppu.overallPct}%) • Strict: ${strict.sgpa.toFixed(2)}`}
+          sublabel={`Target ${targetSgpa.toFixed(1)} • Grade ${sppu.overallGrade.letter} (Strict: ${strict.sgpa.toFixed(2)})`}
           icon={<Award className="h-4 w-4" />}
           progressPct={sppu.overallPct}
           accent="ochre"
@@ -146,10 +145,10 @@ export function DashboardView({
           accent={ptStats.baselineMet ? 'moss' : 'clay'}
           action={
             <button
-              onClick={() => onNavigate('schedule')}
+              onClick={() => onNavigate('notes')}
               className="shrink-0 font-semibold text-[#B2542D] hover:underline"
             >
-              Log P.E.
+              P.E. Guide
             </button>
           }
         />
@@ -157,72 +156,129 @@ export function DashboardView({
 
       {/* Row 2: Balanced 7 / 5 Symmetrical Split */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
-        {/* Left 7 Cols: Today's Schedule */}
+        {/* Left 7 Cols: Interactive Physical Education (P.E. 15/10) Tracker — Calendar Removed */}
         <SurfaceCard className="flex flex-col justify-between lg:col-span-7">
           <div>
             <SectionHeader
-              title={`${todayKey} Schedule — Div A (Batch ${selectedBatch})`}
-              subtitle="Classroom CS 07 • Afternoon practicals & Wednesday Physical Education"
+              title="Physical Education (P.E. — Sem I: Base 15 / Min 10)"
+              subtitle={`Compulsory Every Wednesday • ${division} • Batch ${selectedBatch}`}
               right={
-                <button
-                  onClick={() => onNavigate('schedule')}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2D4F38] hover:underline"
-                >
-                  Weekly Grid <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                <StatusBadge tone={ptStats.baselineMet ? 'moss' : 'clay'}>
+                  {ptStats.baselineMet
+                    ? 'Qualified (10+)'
+                    : `${ptStats.remainingToBaseline} more needed`}
+                </StatusBadge>
               }
             />
 
-            <div className="mt-4 divide-y divide-[#F0ECE3]">
-              {todaySlots.map((slot) => {
-                const sub = subMap.get(slot.subjectId);
-                const tone =
-                  slot.slotType === 'pt'
-                    ? 'clay'
-                    : slot.slotType === 'practical'
-                      ? 'slate'
-                      : 'moss';
-                return (
-                  <div
-                    key={slot.id}
-                    className="flex items-center justify-between gap-4 py-3 first:pt-1 last:pb-1"
-                  >
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      <div className="w-24 shrink-0 font-mono text-xs font-medium text-[#57534E] tabular-nums">
-                        {slot.startTime}–{slot.endTime}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-semibold text-[#1C1917]">
-                            {sub?.shortName ?? slot.subjectId}
-                          </span>
-                          <StatusBadge tone={tone}>{slot.slotType}</StatusBadge>
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-[#78716C]">
-                          {slot.venue} {sub?.teacherName ? `• ${sub.teacherName}` : ''}
-                        </p>
-                      </div>
-                    </div>
-                    <Clock className="h-4 w-4 shrink-0 text-[#A8A29E]" />
+            {/* Progress Bar with 10/15 Qualifying Baseline Marker */}
+            <div className="mt-5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <div>
+                  <span className="font-mono text-2xl font-extrabold text-[#1C1917] tabular-nums">
+                    {ptStats.attended}
+                  </span>
+                  <span className="ml-1 font-mono text-sm font-semibold text-[#78716C] tabular-nums">
+                    / {ptStats.totalBase} sessions attended
+                  </span>
+                </div>
+                <span className="text-xs font-semibold text-[#57534E] tabular-nums">
+                  {ptStats.missed} missed • {ptStats.remainingSessions} remaining
+                </span>
+              </div>
+
+              <div className="relative mt-3 h-3 w-full overflow-hidden rounded-full bg-[#E6E1D6]">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    ptStats.baselineMet ? 'bg-[#2D4F38]' : 'bg-[#B2542D]'
+                  }`}
+                  style={{ width: `${Math.min(100, (ptStats.attended / ptStats.totalBase) * 100)}%` }}
+                />
+                {/* 10/15 Qualifying Floor Marker at 66.7% */}
+                <div
+                  title="10/15 Mandatory Baseline"
+                  className="absolute bottom-0 top-0 w-0.5 bg-[#1C1917]"
+                  style={{ left: '66.67%' }}
+                />
+              </div>
+
+              <div className="mt-2 flex items-center justify-between text-[11px] text-[#78716C]">
+                <span>0</span>
+                <span className="font-semibold text-[#1C1917]">
+                  Pass Baseline: 10 / 15
+                </span>
+                <span>15 Base</span>
+              </div>
+
+              {/* Interactive Controls */}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <button
+                  disabled={ptStats.attended + ptStats.missed >= ptStats.totalBase}
+                  onClick={() => onLogAttendance('sub-pt', todayIso, 'pt', 'present')}
+                  className="rounded-lg bg-[#2D4F38] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#223D2B] disabled:opacity-40"
+                >
+                  +1 P.E. Present
+                </button>
+                <button
+                  disabled={ptStats.attended + ptStats.missed >= ptStats.totalBase}
+                  onClick={() => onLogAttendance('sub-pt', todayIso, 'pt', 'absent')}
+                  className="rounded-lg border border-[#F0CFC0] bg-[#FAEDE7] px-3.5 py-2 text-xs font-semibold text-[#9A3412] transition hover:bg-[#F5DDD2] disabled:opacity-40"
+                >
+                  +1 Missed
+                </button>
+                <button
+                  disabled={ptLogs.length === 0}
+                  onClick={onUndoPtAttendance}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D6] bg-white px-3 py-2 text-xs font-semibold text-[#57534E] transition hover:bg-[#EFECE4] hover:text-[#1C1917] disabled:opacity-40"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Undo Last
+                </button>
+              </div>
+            </div>
+
+            {/* Strictly In-Syllabus Garware FY P.E. Checklist */}
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {[
+                {
+                  title: 'Track Suit & Sports Shoes',
+                  desc: 'Mandatory uniform for every Wednesday ground period & exam.',
+                },
+                {
+                  title: 'Compulsory P.T. Project Book',
+                  desc: 'Required submission counted directly toward P.E. evaluation.',
+                },
+                {
+                  title: 'Term 2 P.T. Practical Exam',
+                  desc: 'Compulsory for all FY students (including NSS/NCC cadets).',
+                },
+                {
+                  title: 'First-Year Medical Checkup',
+                  desc: 'Mandatory under University Health Service Scheme (Prospectus p. 44).',
+                },
+              ].map((rule) => (
+                <div
+                  key={rule.title}
+                  className="flex items-start gap-2 rounded-lg border border-[#EFECE4] bg-[#FAF8F4] px-3 py-2.5"
+                >
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D4F38]" />
+                  <div>
+                    <div className="text-xs font-bold text-[#1C1917]">{rule.title}</div>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#57534E]">{rule.desc}</p>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Grounded Wednesday PT Footer Note */}
-          <div className="mt-4 flex items-center justify-between rounded-lg border border-[#F0CFC0] bg-[#FAEDE7]/70 px-3.5 py-2.5 text-xs">
-            <div className="flex items-center gap-2 text-[#7C2D12]">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-[#B2542D]" />
-              <span>
-                <strong>Wednesday P.T. Reminder:</strong> Compulsory 75% attendance, uniform & P.T. project book.
-              </span>
-            </div>
+          <div className="mt-4 flex items-center justify-between border-t border-[#EFECE4] pt-3 text-xs">
+            <span className="text-[#78716C]">
+              Max {ptStats.totalBase - ptStats.minBaseline} absences allowed across Semester I ({ptStats.absencesLeft} left)
+            </span>
             <button
-              onClick={() => onNavigate('schedule')}
-              className="shrink-0 font-semibold text-[#9A3412] hover:underline"
+              onClick={() => onNavigate('notes')}
+              className="inline-flex items-center gap-1 font-semibold text-[#2D4F38] hover:underline"
             >
-              Details
+              Open P.E. Visual Guide <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </SurfaceCard>

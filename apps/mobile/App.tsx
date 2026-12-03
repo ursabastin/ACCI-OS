@@ -10,6 +10,7 @@ import { CetArenaScreen } from './src/screens/CetArenaScreen';
 import { LabsScreen } from './src/screens/LabsScreen';
 import { NotesSyncScreen } from './src/screens/NotesSyncScreen';
 import { LaunchSplash } from './src/components/LaunchSplash';
+import { AuthGate } from './src/components/AuthGate';
 import { COLORS, RADIUS, TABULAR_NUMS } from './src/theme/tokens';
 import { hapticLight } from './src/utils/haptics';
 
@@ -48,6 +49,35 @@ function AppShell() {
     setTab(nextTab);
   };
 
+  // Mandatory Auth Gate for brand-new / signed-out users when Firebase is configured
+  if (store.cloudReady && !store.authReady) {
+    return (
+      <View style={[styles.root, { justifyContent: 'center', alignItems: 'center' }]}>
+        <StatusBar style="dark" backgroundColor={COLORS.canvas} />
+        <Text style={styles.brandSub}>Preparing ACCI OS workspace...</Text>
+        {store.meta.showLaunchSplash !== false && <LaunchSplash />}
+      </View>
+    );
+  }
+
+  if (store.cloudReady && store.authReady && !store.authUser) {
+    return (
+      <View style={styles.root}>
+        <StatusBar style="dark" backgroundColor={COLORS.canvas} />
+        <AuthGate
+          defaultBatch={store.meta.selectedBatch}
+          authBusy={store.authBusy}
+          authError={store.authError}
+          isOnline={store.isOnline}
+          onSignIn={store.signIn}
+          onSignUp={store.signUp}
+          onSendReset={store.sendReset}
+        />
+        {store.meta.showLaunchSplash !== false && <LaunchSplash />}
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar style="dark" backgroundColor={COLORS.rail} />
@@ -74,8 +104,8 @@ function AppShell() {
                 ]}
               />
               <Text style={styles.brandSub} numberOfLines={1}>
-                FY Sem I • {store.isOnline ? 'Online' : 'Offline'}
-                {totalPending > 0 ? ` • ${totalPending} queued` : ' • Synced'}
+                FY Sem I • Batch {store.meta.selectedBatch} • {store.isOnline ? 'Online' : 'Offline'}
+                {totalPending > 0 ? ` • ${totalPending} queued` : ''}
               </Text>
             </View>
           </View>
@@ -155,6 +185,7 @@ function AppShell() {
             authUser={store.authUser}
             authBusy={store.authBusy}
             authError={store.authError}
+            profileSaving={store.profileSaving}
             cloudReady={store.cloudReady}
             initialSubTab={notesSubTab}
             onAddNote={store.addQuickNote}
@@ -167,6 +198,7 @@ function AppShell() {
             onSendReset={store.sendReset}
             onSignOut={store.signOut}
             onSyncNow={() => void store.syncNow()}
+            onUpdateProfile={store.updateStudentProfile}
           />
         )}
       </View>
@@ -200,7 +232,7 @@ function AppShell() {
       </View>
 
       {/* Rich Animated ACCI OS Launch Splash Overlay */}
-      <LaunchSplash />
+      {store.meta.showLaunchSplash !== false && <LaunchSplash />}
     </View>
   );
 }

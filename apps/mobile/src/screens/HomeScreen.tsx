@@ -6,12 +6,10 @@ import {
   computeSemesterSgpa,
   type AppDatabaseSnapshot,
   type AttendanceStatus,
-  type DayOfWeek,
 } from '@bca/core';
 import {
   PrimaryButton,
   ProgressBar,
-  SectionTitle,
   StatusBadge,
   SurfaceCard,
   sharedStyles,
@@ -33,7 +31,6 @@ interface Props {
   onNavigate: (tab: 'syllabus' | 'cet' | 'labs' | 'notes', sub?: string) => void;
 }
 
-const DAY_NAMES: (DayOfWeek | 'Sun')[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const BATCHES = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
 
 export function HomeScreen({
@@ -79,22 +76,6 @@ export function HomeScreen({
 
   const iks = db.portalTrackers[0];
   const iksPct = iks ? Math.round((iks.completedLessons / Math.max(1, iks.totalLessons)) * 100) : 0;
-
-  const today = DAY_NAMES[new Date().getDay()];
-  const displayDay: DayOfWeek = today === 'Sun' ? 'Mon' : today;
-  const subMap = useMemo(() => new Map(db.subjects.map((s) => [s.id, s])), [db.subjects]);
-  const todaySlots = useMemo(
-    () =>
-      db.timetableSlots
-        .filter(
-          (s) =>
-            !s.deletedAt &&
-            s.dayOfWeek === displayDay &&
-            (s.batch === 'ALL' || s.batch === selectedBatch),
-        )
-        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
-    [db.timetableSlots, displayDay, selectedBatch],
-  );
 
   const totalSolved = db.mcqQuestions.reduce((s, q) => s + q.timesSeen, 0);
 
@@ -225,34 +206,34 @@ export function HomeScreen({
             label="+1 Present"
             variant="moss"
             disabled={ptStats.loggedTotal >= ptStats.totalBase}
-            icon={<Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />}
+            icon={<Ionicons name="checkmark-circle-outline" size={15} color="#FFFFFF" />}
             onPress={() => {
               hapticSuccess();
               onLogAttendance('sub-pt', 'pt', 'present');
             }}
-            style={{ flex: 1 }}
+            style={{ flex: 1.25, paddingHorizontal: 8 }}
           />
           <PrimaryButton
             label="Missed"
             variant="outline"
             disabled={ptStats.loggedTotal >= ptStats.totalBase}
-            icon={<Ionicons name="close-circle-outline" size={16} color={COLORS.brick} />}
+            icon={<Ionicons name="close-circle-outline" size={15} color={COLORS.brick} />}
             onPress={() => {
               hapticLight();
               onLogAttendance('sub-pt', 'pt', 'absent');
             }}
-            style={{ flex: 0.65 }}
+            style={{ flex: 0.95, paddingHorizontal: 8 }}
           />
           <PrimaryButton
             label="Undo"
             variant="outline"
             disabled={ptStats.loggedTotal === 0}
-            icon={<Ionicons name="arrow-undo-outline" size={15} color={COLORS.inkSecondary} />}
+            icon={<Ionicons name="arrow-undo-outline" size={14} color={COLORS.inkSecondary} />}
             onPress={() => {
               hapticLight();
               onUndoPtAttendance();
             }}
-            style={{ flex: 0.55 }}
+            style={{ flex: 0.8, paddingHorizontal: 8 }}
           />
         </View>
       </SurfaceCard>
@@ -285,57 +266,6 @@ export function HomeScreen({
             onPress={() => onNavigate('cet', 'exam')}
             style={{ flex: 0.9 }}
           />
-        </View>
-      </SurfaceCard>
-
-      {/* Today's Schedule */}
-      <SurfaceCard>
-        <SectionTitle
-          title={`${displayDay} Schedule — Batch ${selectedBatch}`}
-          subtitle="Classroom CS 07 • Tap P / A to log attendance"
-          right={<StatusBadge label={`${todaySlots.length} slots`} tone="neutral" />}
-        />
-        <View style={styles.slotList}>
-          {todaySlots.map((slot) => {
-            const sub = subMap.get(slot.subjectId);
-            return (
-              <View key={slot.id} style={styles.slotRow}>
-                <Text style={styles.slotTime}>
-                  {slot.startTime}
-                  {'\n'}
-                  {slot.endTime}
-                </Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.slotTitle} numberOfLines={1}>
-                    {sub?.shortName ?? slot.subjectId}
-                  </Text>
-                  <Text style={styles.slotVenue} numberOfLines={1}>
-                    {slot.venue} • {slot.slotType}
-                  </Text>
-                </View>
-                <View style={styles.attPair}>
-                  <Pressable
-                    onPress={() => {
-                      hapticSuccess();
-                      onLogAttendance(slot.subjectId, slot.slotType, 'present');
-                    }}
-                    style={[styles.attBtn, { backgroundColor: COLORS.mossBg, borderColor: COLORS.mossBorder }]}
-                  >
-                    <Text style={[styles.attBtnText, { color: COLORS.moss }]}>P</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => {
-                      hapticLight();
-                      onLogAttendance(slot.subjectId, slot.slotType, 'absent');
-                    }}
-                    style={[styles.attBtn, { backgroundColor: COLORS.brickBg, borderColor: COLORS.brickBorder }]}
-                  >
-                    <Text style={[styles.attBtnText, { color: COLORS.brick }]}>A</Text>
-                  </Pressable>
-                </View>
-              </View>
-            );
-          })}
         </View>
       </SurfaceCard>
 

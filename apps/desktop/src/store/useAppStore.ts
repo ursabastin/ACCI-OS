@@ -24,6 +24,7 @@ import {
 } from '@bca/core';
 import sem1PackRaw from '@bca/core/seeds/sem1_fy.json';
 import {
+  fetchDesktopUserProfile,
   formatAuthError,
   getDesktopFirestore,
   isCloudReady,
@@ -32,20 +33,38 @@ import {
   signOutAccount,
   signUpWithEmail,
   subscribeAuth,
+  updateDesktopUserProfile,
 } from '../services/firebaseAuth';
 
 const DB_STORAGE_KEY = 'bca_tracker_snapshot_v1';
 const META_STORAGE_KEY = 'bca_tracker_meta_v2';
 const BLOB_PREFIX = 'bca_tracker_blob_';
 
+export type AvatarTone = 'moss' | 'clay' | 'ochre' | 'slate';
+
 export interface DeviceMeta {
   deviceId: string;
   selectedBatch: string;
+  division: string;
+  rollNo: string;
+  targetSgpa: number;
+  avatarTone: AvatarTone;
+  defaultPaperMode: 'cream' | 'sepia';
+  showLaunchSplash: boolean;
   ptWedTime: string;
   lastPulledSeq: number;
   lastCloudSyncAt: number | null;
   syncLogs: Array<{ ts: number; text: string; ok: boolean }>;
 }
+
+const DEFAULT_META_EXTRAS = {
+  division: 'Div A',
+  rollNo: '',
+  targetSgpa: 9.0,
+  avatarTone: 'moss' as AvatarTone,
+  defaultPaperMode: 'cream' as const,
+  showLaunchSplash: true,
+};
 
 function loadInitialSnapshot(): AppDatabaseSnapshot {
   const bundled = sem1PackRaw as unknown as SemesterPack;
@@ -65,11 +84,29 @@ function loadInitialSnapshot(): AppDatabaseSnapshot {
 function loadInitialMeta(): DeviceMeta {
   try {
     const raw = localStorage.getItem(META_STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as DeviceMeta;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<DeviceMeta>;
+      return {
+        ...DEFAULT_META_EXTRAS,
+        deviceId: parsed.deviceId || `win-${generateUuidV7().slice(0, 8)}`,
+        selectedBatch: parsed.selectedBatch || 'B1',
+        ptWedTime: parsed.ptWedTime || '08:00 – 09:00',
+        lastPulledSeq: parsed.lastPulledSeq ?? 0,
+        lastCloudSyncAt: parsed.lastCloudSyncAt ?? null,
+        syncLogs: Array.isArray(parsed.syncLogs) ? parsed.syncLogs : [],
+        division: parsed.division ?? DEFAULT_META_EXTRAS.division,
+        rollNo: parsed.rollNo ?? DEFAULT_META_EXTRAS.rollNo,
+        targetSgpa: parsed.targetSgpa ?? DEFAULT_META_EXTRAS.targetSgpa,
+        avatarTone: parsed.avatarTone ?? DEFAULT_META_EXTRAS.avatarTone,
+        defaultPaperMode: parsed.defaultPaperMode ?? DEFAULT_META_EXTRAS.defaultPaperMode,
+        showLaunchSplash: parsed.showLaunchSplash ?? DEFAULT_META_EXTRAS.showLaunchSplash,
+      };
+    }
   } catch {
     // ignore
   }
   return {
+    ...DEFAULT_META_EXTRAS,
     deviceId: `win-${generateUuidV7().slice(0, 8)}`,
     selectedBatch: 'B1',
     ptWedTime: '08:00 – 09:00',
@@ -145,17 +182,44 @@ export function useAppStore() {
   );
   const [isSyncing, setIsSyncing] = useState(false);
   const [authUser, setAuthUser] = useState<CloudAuthUser | null>(null);
+  const cloudReady = isCloudReady();
+  const [authReady, setAuthReady] = useState<boolean>(!cloudReady);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const cloudReady = isCloudReady();
+  const [profileSaving, setProfileSaving] = useState(false);
   const syncingRef = useRef(false);
 
-  // Subscribe to Firebase Email Auth session
+  const hydrateCloudProfile = useCallback(async (uid: string) => {
+    try {
+      const profile = await fetchDesktopUserProfile(uid);
+      if (!profile) return;
+      setMeta((prev) =>
+        prev.selectedBatch === profile.batch
+          ? prev
+          : { ...prev, selectedBatch: profile.batch },
+      );
+      if (profile.displayName) {
+        setAuthUser((prev) =>
+          prev && prev.uid === uid && prev.displayName !== profile.displayName
+            ? { ...prev, displayName: profile.displayName }
+            : prev,
+        );
+      }
+    } catch {
+      // Offline or unreachable — keep cached local batch cleanly
+    }
+  }, []);
+
+  // Subscribe to Firebase Email Auth session & hydrate Firestore profile (fixes B1/B2 batch drift)
   useEffect(() => {
     return subscribeAuth((u) => {
       setAuthUser(u);
+      setAuthReady(true);
+      if (u) {
+        void hydrateCloudProfile(u.uid);
+      }
     });
-  }, []);
+  }, [hydrateCloudProfile]);
 
   // Persist locally on every write (offline-first source of truth)
   useEffect(() => {
@@ -232,6 +296,7 @@ export function useAppStore() {
     syncingRef.current = true;
     setIsSyncing(true);
     try {
+      await hydrateCloudProfile(authUser.uid);
       const transport = new FirestoreCloudTransport(firestore, authUser.uid, meta.deviceId);
       const { nextSnapshot, summary } = await runDualSyncCycle(
         db,
@@ -267,7 +332,7 @@ export function useAppStore() {
       syncingRef.current = false;
       setIsSyncing(false);
     }
-  }, [authUser, cloudReady, db, meta.deviceId, meta.lastPulledSeq]);
+  }, [authUser, cloudReady, db, hydrateCloudProfile, meta.deviceId, meta.lastPulledSeq]);
 
   // Automatic online detection & auto-sync when connectivity returns
   useEffect(() => {
@@ -297,20 +362,24 @@ export function useAppStore() {
     });
   }, [authUser?.uid, cloudReady, isOnline]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    setAuthBusy(true);
-    setAuthError(null);
-    try {
-      const user = await signInWithEmail(email, password);
-      setAuthUser(user);
-      return true;
-    } catch (err) {
-      setAuthError(formatAuthError(err));
-      return false;
-    } finally {
-      setAuthBusy(false);
-    }
-  }, []);
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      setAuthBusy(true);
+      setAuthError(null);
+      try {
+        const user = await signInWithEmail(email, password);
+        setAuthUser(user);
+        await hydrateCloudProfile(user.uid);
+        return true;
+      } catch (err) {
+        setAuthError(formatAuthError(err));
+        return false;
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [hydrateCloudProfile],
+  );
 
   const signUp = useCallback(
     async (email: string, password: string, displayName: string, batch: string) => {
@@ -655,6 +724,51 @@ export function useAppStore() {
     setMeta((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const updateStudentProfile = useCallback(
+    async (patch: {
+      displayName?: string;
+      batch?: string;
+      division?: string;
+      rollNo?: string;
+      targetSgpa?: number;
+      avatarTone?: AvatarTone;
+      defaultPaperMode?: 'cream' | 'sepia';
+      showLaunchSplash?: boolean;
+    }) => {
+      setProfileSaving(true);
+      try {
+        setMeta((prev) => ({
+          ...prev,
+          selectedBatch: patch.batch ?? prev.selectedBatch,
+          division: patch.division ?? prev.division,
+          rollNo: patch.rollNo ?? prev.rollNo,
+          targetSgpa: patch.targetSgpa ?? prev.targetSgpa,
+          avatarTone: patch.avatarTone ?? prev.avatarTone,
+          defaultPaperMode: patch.defaultPaperMode ?? prev.defaultPaperMode,
+          showLaunchSplash: patch.showLaunchSplash ?? prev.showLaunchSplash,
+        }));
+        if (authUser && (patch.displayName !== undefined || patch.batch !== undefined)) {
+          const updated = await updateDesktopUserProfile(authUser, {
+            displayName: patch.displayName ?? authUser.displayName,
+            batch: patch.batch ?? meta.selectedBatch,
+          });
+          if (updated) {
+            setAuthUser((prev) =>
+              prev ? { ...prev, displayName: updated.displayName } : prev,
+            );
+            setMeta((prev) => ({ ...prev, selectedBatch: updated.batch }));
+          }
+        }
+        return true;
+      } catch {
+        return false;
+      } finally {
+        setProfileSaving(false);
+      }
+    },
+    [authUser, meta.selectedBatch],
+  );
+
   return {
     db,
     meta,
@@ -662,8 +776,10 @@ export function useAppStore() {
     isSyncing,
     pendingCounts,
     authUser,
+    authReady,
     authBusy,
     authError,
+    profileSaving,
     cloudReady,
     signIn,
     signUp,
@@ -671,6 +787,7 @@ export function useAppStore() {
     signOut,
     syncNow,
     updateMeta,
+    updateStudentProfile,
     updateTopicStatus,
     updateLabAssignment,
     updateAssessmentMarks,

@@ -82,14 +82,14 @@ export function VisualFigureCard({
       </button>
 
       <figcaption
-        className={`flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs leading-relaxed ${
+        className={`flex flex-col gap-1 border-t px-4 py-2.5 text-xs leading-relaxed ${
           isSepia
             ? 'border-[#DFCFA8] bg-[#EAE0C8]/50 text-[#4A3B22]'
             : 'border-[#F0ECE3] bg-[#FAF8F4]/70 text-[#57534E]'
         }`}
       >
-        <span className="flex-1">{meta.caption}</span>
-        <span className="shrink-0 font-mono text-[10px] text-[#8A8279]">
+        <span>{meta.caption}</span>
+        <span className="font-mono text-[10px] text-[#8A8279]">
           {meta.attribution || meta.license}
         </span>
       </figcaption>

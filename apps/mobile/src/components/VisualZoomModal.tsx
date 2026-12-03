@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Dimensions,
   Image,
   Modal,
   Pressable,
@@ -8,6 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,7 +25,8 @@ interface InlineCardProps {
 
 /**
  * Mobile Warm-Editorial inline visual card for Notes, Labs, and 4-Option Questions.
- * Aspect-ratio locked to prevent FlatList scroll jitter.
+ * Uses exact pixel sizing from useWindowDimensions() so images span the full card width
+ * with zero wasted vertical whitespace on Android & Web.
  */
 export function MobileVisualCard({
   visualId,
@@ -33,12 +34,18 @@ export function MobileVisualCard({
   compact = false,
   onPressZoom,
 }: InlineCardProps) {
+  const { width: screenW } = useWindowDimensions();
   const meta = getVisualById(visualId);
   const source = VISUAL_SOURCES[visualId];
   if (!meta || !source) return null;
 
   const isSepia = paperMode === 'sepia';
-  const ratio = meta.width && meta.height ? meta.width / meta.height : 1.65;
+  const isPhoto = meta.sourceType === 'wikimedia' || meta.sourceType === 'editorial';
+  const cardInnerW = Math.max(250, Math.min(540, screenW - (compact ? 64 : 34)));
+  const naturalRatio = meta.width && meta.height ? meta.width / meta.height : 1.65;
+  const displayRatio = Math.max(1.38, Math.min(1.85, naturalRatio));
+  const rawH = Math.round(cardInnerW / displayRatio);
+  const imgH = compact ? Math.min(196, rawH) : rawH;
 
   return (
     <Pressable
@@ -72,11 +79,11 @@ export function MobileVisualCard({
         <Ionicons name="expand-outline" size={14} color={COLORS.moss} />
       </View>
 
-      <View style={[styles.imgWrap, compact && { maxHeight: 205 }]}>
+      <View style={[styles.imgWrap, { height: imgH }]}>
         <Image
           source={source}
-          style={{ width: '100%', aspectRatio: ratio, maxHeight: compact ? 200 : 280 }}
-          resizeMode="contain"
+          style={{ width: cardInnerW, height: imgH }}
+          resizeMode={isPhoto ? 'cover' : 'contain'}
         />
       </View>
 
@@ -112,6 +119,7 @@ interface ModalProps {
  */
 export function VisualZoomModal({ visuals, activeIndex, onChangeIndex, onClose }: ModalProps) {
   const insets = useSafeAreaInsets();
+  const { width: screenW } = useWindowDimensions();
   const [zoomLevel, setZoomLevel] = useState<1 | 1.8 | 2.6>(1);
 
   if (activeIndex === null || !visuals[activeIndex]) return null;
@@ -119,8 +127,7 @@ export function VisualZoomModal({ visuals, activeIndex, onChangeIndex, onClose }
   const source = VISUAL_SOURCES[current.id];
   if (!source) return null;
 
-  const screenW = Dimensions.get('window').width;
-  const baseW = screenW - 24;
+  const baseW = Math.max(280, screenW - 24);
   const ratio = current.width && current.height ? current.width / current.height : 1.65;
   const imgW = Math.round(baseW * zoomLevel);
   const imgH = Math.round(imgW / ratio);
@@ -263,10 +270,12 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   imgWrap: {
+    width: '100%',
     backgroundColor: '#FAF8F3',
-    padding: 6,
+    padding: 0,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   captionBar: {
     paddingHorizontal: 12,

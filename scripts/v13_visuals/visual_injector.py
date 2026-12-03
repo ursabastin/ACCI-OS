@@ -174,11 +174,23 @@ NOTE_VISUAL_RULES = {
     "note-eng-lit": [
         (r"^##\s+Quick\s+Master.*$", "eng-literary-gleam-matrix", "Literary Gleam Master 4-Text Matrix"),
         (r"^##\s+1\.\s+Prose\s+1.*$", "eng-engine-trouble-scene", "Engine Trouble — Malgudi Road Engine & Elephant"),
+        (r"^###\s+Plot\s+Summary\s+\(Stage.*$", "eng-steam-road-roller", "Engine Trouble — A Real Vintage Steam Road-Roller"),
         (r"^###\s+Plot\s+Summary\s+\(Stage.*$", "eng-engine-trouble-arc", "Engine Trouble Comic Plot Arc"),
+        (r"^###\s+Character\s+Sketches$", "eng-temple-elephant-real", "Engine Trouble — The Hired Temple Elephant"),
+        (r"^###\s+Key\s+Glossary\s+Words$", "eng-malgudi-town-street", "Engine Trouble — Setting & Mood of Malgudi"),
+        (r"^##\s+2\.\s+Prose\s+2.*$", "eng-magi-ny-winter", "The Gift of the Magi — 1905 New York Christmas Eve Mood"),
         (r"^##\s+2\.\s+Prose\s+2.*$", "eng-gift-of-magi-scene", "The Gift of the Magi — Heirloom Watch & Sacrifice"),
+        (r"^###\s+Plot\s+Summary$", "eng-magi-pocket-watch", "The Gift of the Magi — Jim's Heirloom Gold Watch"),
+        (r"^###\s+Plot\s+Summary$", "eng-magi-tortoise-combs", "The Gift of the Magi — Jeweled Tortoise-Shell Combs"),
         (r"^###\s+Key\s+Themes\s+&\s+Literary\s+Devices$", "eng-gift-of-magi-irony", "The Gift of the Magi Dramatic Irony Duality"),
         (r"^##\s+3\.\s+Poetry\s+1.*$", "eng-red-red-rose-scene", "A Red, Red Rose — Robert Burns Bookplate"),
+        (r"^###\s+Stanza-by-Stanza\s+Analysis$", "eng-rose-dew-macro", "A Red, Red Rose — 'Newly Sprung in June'"),
+        (r"^###\s+Form,\s+Rhyme\s+&\s+Poetic\s+Devices.*$", "eng-scottish-highland-sea", "A Red, Red Rose — 'Till a' the Seas Gang Dry'"),
+        (r"^###\s+Scots-to-English\s+Glossary$", "eng-hourglass-sands", "A Red, Red Rose — 'While the Sands o' Life Shall Run'"),
         (r"^##\s+4\.\s+Poetry\s+2.*$", "eng-banyan-tree-scene", "The Felling of The Banyan Tree — Ancient Aerial Roots"),
+        (r"^###\s+Structured\s+Summary\s+&\s+Progression$", "eng-banyan-house-courtyard", "The Felling of The Banyan Tree — Ancestral Baroda House"),
+        (r"^###\s+Core\s+Themes$", "eng-felled-tree-rings", "The Felling of The Banyan Tree — Two Hundred Years of Rings"),
+        (r"^###\s+Poetic\s+Devices\s+&\s+Imagery$", "eng-mumbai-concrete-skyline", "The Felling of The Banyan Tree — Moving to Concrete Mumbai"),
     ],
     "note-eng-grammar": [
         (r"^##.*Verb.*$|^#.*English.*$", "eng-verbs-taxonomy", "English Verbs Taxonomy Tree"),
@@ -187,32 +199,7 @@ NOTE_VISUAL_RULES = {
         (r"^##.*Tense.*$", "eng-12-tenses-timeline", "12-Tense Visual Timeline Matrix"),
         (r"^##.*Punctuation.*$", "eng-punctuation-map", "Punctuation Quick-Reference Map"),
     ],
-    "note-evs-m1": [
-        (r"^#.*$", "evs-multidisciplinary-wheel", "Multidisciplinary Nature of Environmental Studies"),
-    ],
-    "note-evs-m2p1": [
-        (r"^#.*$", "evs-ecological-pyramids", "Ecological Pyramids & Lindeman 10% Energy Law"),
-        (r"^##.*Slide\s+15\b.*$|^##.*Food.*$", "evs-food-web-cycles", "Food Web & Biogeochemical Cycles"),
-        (r"^##.*Desert.*$|^##.*Slide\s+70\b.*$", "evs-thar-desert", "Thar Desert Xerophytic Ecosystem"),
-    ],
-    "note-evs-m2p2": [
-        (r"^#.*$", "evs-sundarbans-mangrove", "Sundarbans Tidal Mangrove Ecosystem"),
-        (r"$", "evs-indian-coral-reef", "Marine Coral Reef Ecosystem"),
-    ],
-    "note-evs-m3": [
-        (r"^#.*$", "evs-renewable-vs-nonrenewable", "Renewable vs Non-Renewable Natural Resources"),
-    ],
-    "note-evs-m4p1": [
-        (r"^#.*$", "evs-india-biogeo-hotspots", "India's 10 Biogeographic Zones & 4 Global Hotspots"),
-        (r"^##.*Slide\s+30\b.*$|^##.*Hotspot.*$", "evs-western-ghats-hotspot", "Western Ghats Biodiversity Hotspot"),
-        (r"$", "evs-himalaya-alpine", "Himalayan Biodiversity Hotspot"),
-    ],
-    "note-evs-m4p2": [
-        (r"^#.*$", "evs-kaziranga-megadiversity", "Kaziranga National Park — Mega-Biodiversity India"),
-    ],
-    "note-evs-m4p3": [
-        (r"^#.*$", "evs-conservation-values", "In-Situ vs Ex-Situ Conservation & 6 Biodiversity Values"),
-    ],
+    # EVS notes are cleanly transformed & populated with 34+ real-world visuals by evs_visual_chapters.py!
     "note-iks-u1": [
         (r"^##\s+3\.\s+Organization.*$", "iks-chaturdasha-vidyasthana", "Chaturdasha Vidyasthana — 14 Abodes of Knowledge"),
         (r"^###\s+Four\s+Structural.*$", "iks-vedic-four-layers", "Four Structural Layers of the Vedas"),
@@ -325,7 +312,7 @@ def enhance_notes_with_visuals(notes: list) -> list:
         nid = n["id"]
         md = n["markdownBody"]
 
-        # Update note-pt-rules explicitly with the verified 15-session base / 10-baseline Semester I rule + visuals
+        # Update note-pt-rules explicitly with the strictly in-syllabus Semester I 15-base / 10-baseline P.E. rules & visuals
         if nid == "note-pt-rules":
             pt_addition = (
                 "\n\n---\n\n"
@@ -336,9 +323,8 @@ def enhance_notes_with_visuals(notes: list) -> list:
                 "| **Mandatory Qualifying Baseline** | **10** | Minimum required to pass Semester I P.E. |\n"
                 "| **Maximum Absences Buffer** | **5** | Missing more than 5 sessions puts baseline at risk |\n\n"
                 "![Semester I P.E. 15-Base / 10-Baseline Roadmap](visual://pt-sem1-15-10-roadmap)\n\n"
-                "![Wednesday P.T. 3-Phase Session Flow](visual://pt-wednesday-session-flow)\n\n"
-                "![Surya Namaskar 12-Step Visual Sequence](visual://pt-surya-namaskar-12)\n\n"
-                "![BMI & Aerobic Fitness Zones](visual://pt-fitness-bmi-zones)\n"
+                "![Official FY P.E. Compliance Checklist](visual://pt-official-requirements)\n\n"
+                "![Wednesday College Ground — Compulsory FY P.E. Sessions](visual://pt-college-ground-real)\n"
             )
             if "visual://pt-sem1-15-10-roadmap" not in md:
                 md = md + pt_addition

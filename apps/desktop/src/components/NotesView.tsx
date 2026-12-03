@@ -16,18 +16,19 @@ import { VisualAtlasPanel } from './VisualAtlasDrawer';
 
 interface Props {
   db: AppDatabaseSnapshot;
+  defaultPaperMode?: 'cream' | 'sepia';
   onUpsertNote: (n: Partial<Note> & { subjectId: string; title: string; markdownBody: string }) => string;
   onAttachPhoto: (ownerType: 'note', ownerId: string, file: File, caption: string) => Promise<unknown>;
 }
 
-export function NotesView({ db, onUpsertNote, onAttachPhoto }: Props) {
+export function NotesView({ db, defaultPaperMode = 'cream', onUpsertNote, onAttachPhoto }: Props) {
   const [libraryMode, setLibraryMode] = useState<'notes' | 'atlas'>('notes');
   const [subFilter, setSubFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>(db.notes[0]?.id ?? '');
   const [editMode, setEditMode] = useState(false);
   const [showOutline, setShowOutline] = useState(false);
-  const [paperMode, setPaperMode] = useState<'cream' | 'sepia'>('cream');
+  const [paperMode, setPaperMode] = useState<'cream' | 'sepia'>(defaultPaperMode);
   const [fontScale, setFontScale] = useState<number>(15);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [zoomVisualIdx, setZoomVisualIdx] = useState<number | null>(null);

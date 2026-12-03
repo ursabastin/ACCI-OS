@@ -1870,7 +1870,7 @@ def _d20_iks_ayurveda_tridosha() -> dict:
 
 
 # =============================================================================
-# PHYSICAL EDUCATION (sub-pt, 4 diagrams)
+# PHYSICAL EDUCATION (sub-pt, 2 strictly in-syllabus diagrams)
 # =============================================================================
 
 def _d21_pt_sem1_15_10_roadmap() -> dict:
@@ -1945,234 +1945,88 @@ def _d21_pt_sem1_15_10_roadmap() -> dict:
     )
 
 
-def _d22_pt_wednesday_session_flow() -> dict:
+def _d22_pt_official_requirements() -> dict:
     parts = []
 
-    # Top timeline duration bar (50 min total)
-    parts.append(f'<rect x="34" y="96" width="180" height="26" rx="8" fill="{PAL["ochre"]}"/>')
-    parts.append(_txt(124, 113, "10 MIN (20%)", 10.5, "#FFFFFF", "700", "middle", mono=True))
-    parts.append(f'<rect x="220" y="96" width="520" height="26" rx="8" fill="{PAL["moss"]}"/>')
-    parts.append(_txt(480, 113, "30 MIN CORE CONDITIONING (60%)", 11, "#FFFFFF", "700", "middle", mono=True))
-    parts.append(f'<rect x="746" y="96" width="180" height="26" rx="8" fill="{PAL["slate"]}"/>')
-    parts.append(_txt(836, 113, "10 MIN (20%)", 10.5, "#FFFFFF", "700", "middle", mono=True))
+    # Top Title Pill
+    parts.append(_pill(200, 96, 560, 26, "MES ABASAHEB GARWARE COLLEGE — OFFICIAL FY P.E. SYLLABUS RULES", PAL["moss"], PAL["moss"], "#FFFFFF", 10.6))
 
-    # 3 Phase Cards (y=138..354)
-    phases = [
+    # 2x3 Grid of Strictly In-Syllabus College Prospectus Requirements (y=138..452)
+    cards = [
         (
-            "PHASE 1 • 10 MIN", "Warm-Up & Mobility",
-            ["• 2-lap light ground jog", "• Neck, shoulder & ankle", "  joint rotations", "• Dynamic leg swings &", "  high knees", "• Raises core temp & HR"],
-            34, 266, PAL["ochre"], PAL["ochre_bg"], PAL["ochre_bd"]
+            "01", "Every Wednesday Schedule", "Mandatory Ground Period",
+            "Regular P.T. periods are held every Wednesday on the college ground.",
+            "Track progress via ACCI OS Overview.",
+            34, 138, PAL["moss"], PAL["moss_bg"], PAL["moss_bd"]
         ),
         (
-            "PHASE 2 • 30 MIN", "Ground Drills & Conditioning",
-            ["• Marching & formation drills", "• Calisthenics: push-ups, squats,", "  planks & jumping jacks", "• Shuttle sprints & agility ladders", "• Team sports / Surya Namaskar", "• Builds aerobic & muscular stamina"],
-            326, 308, PAL["moss"], PAL["moss_bg"], PAL["moss_bd"]
+            "02", "15-Session Base / Min 10", "Semester I Attendance Rule",
+            "Complete at least 10 of 15 Sem I sessions (max 5 absences buffer).",
+            "Qualifying threshold for P.E. clearance.",
+            338, 138, PAL["clay"], PAL["clay_bg"], PAL["clay_bd"]
         ),
         (
-            "PHASE 3 • 10 MIN", "Cool-Down & Stretching",
-            ["• Slow walking recovery lap", "• Static hamstring, quad &", "  calf stretches (20s hold)", "• Deep breathing / Pranayama", "• Drops heart rate gradually", "• Roll call & attendance sign"],
-            660, 266, PAL["slate"], PAL["slate_bg"], PAL["slate_bd"]
+            "03", "Mandatory Dress Code", "Track Suit & Sports Shoes",
+            "College-approved Track Suit & Sports Shoes are required for both",
+            "regular Wednesday periods & exam.",
+            642, 138, PAL["slate"], PAL["slate_bg"], PAL["slate_bd"]
+        ),
+        (
+            "04", "Compulsory P.T. Project Book", "Direct Exam Marks Weightage",
+            "Every FY student must complete and submit the official P.T. Project Book",
+            "as instructed by the Dept. of Physical Ed.",
+            34, 304, PAL["ochre"], PAL["ochre_bg"], PAL["ochre_bd"]
+        ),
+        (
+            "05", "Term 2 P.T. Practical Exam", "Mandatory Even for NSS / NCC",
+            "NSS/NCC cadets may be exempted from regular parades, NOT from",
+            "appearing in the compulsory Term 2 Exam.",
+            338, 304, PAL["brick"], PAL["brick_bg"], "#E7BFBC"
+        ),
+        (
+            "06", "FY Medical Checkup", "University Health Scheme (p. 44)",
+            "All First-Year students must complete the mandatory college medical",
+            "examination per Garware Prospectus.",
+            642, 304, PAL["moss"], PAL["moss_bg"], PAL["moss_bd"]
         ),
     ]
 
-    for tag, title, bullets, x, w, col, bg, bd in phases:
-        parts.append(f'<rect x="{x}" y="138" width="{w}" height="218" rx="14" fill="{PAL["card"]}" stroke="{col}" stroke-width="1.8"/>')
-        parts.append(f'<rect x="{x}" y="138" width="{w}" height="32" rx="12" fill="{bg}"/>')
-        parts.append(_txt(x + w / 2, 159, tag, 11, col, "700", "middle", mono=True))
-        parts.append(_txt(x + w / 2, 194, title, 14, PAL["ink"], "700", "middle"))
-        parts.append(f'<line x1="{x+16}" y1="206" x2="{x+w-16}" y2="206" stroke="{PAL["border"]}" stroke-width="1"/>')
-        for idx, b in enumerate(bullets):
-            parts.append(_txt(x + 18, 228 + idx * 20, b, 11.2, PAL["ink2"], "500"))
+    for num, title, sub, l1, l2, x, y, col, bg, bd in cards:
+        w, h = 284, 148
+        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{PAL["card"]}" stroke="{col}" stroke-width="1.7"/>')
+        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="34" rx="12" fill="{bg}"/>')
+        parts.append(_badge(x + 12, y + 6, 32, 22, num, col, col, "#FFFFFF", 10.5, mono=True))
+        parts.append(_txt(x + 54, y + 22, title, 12.2, col, "700"))
+        parts.append(_txt(x + 16, y + 58, sub, 11.4, PAL["ink"], "700"))
+        parts.append(f'<line x1="{x+16}" y1="{y+69}" x2="{x+w-16}" y2="{y+69}" stroke="{PAL["border"]}" stroke-width="1"/>')
+        parts.append(_txt(x + 16, y + 94, l1, 10.5, PAL["ink2"], "500"))
+        parts.append(_txt(x + 16, y + 114, l2, 10.5, PAL["ink2"], "500"))
+        parts.append(_txt(x + 16, y + 136, "Source: Garware FY Prospectus", 9.4, PAL["muted"], "600", mono=True))
 
-    # Arrows between phases
-    parts.append(arrow(300, 246, 324, 246, color=PAL["moss"], marker="arr-moss", width=2.4))
-    parts.append(arrow(634, 246, 658, 246, color=PAL["slate"], marker="arr-slate", width=2.4))
-
-    # Bottom Compliance Checklist Container (y=376..510)
-    parts.append(f'<rect x="34" y="376" width="892" height="134" rx="14" fill="{PAL["rail"]}" stroke="{PAL["border_strong"]}" stroke-width="1.5"/>')
-    parts.append(_pill(310, 388, 340, 24, "WEDNESDAY KIT & PROJECT BOOK CHECKLIST", PAL["clay"], PAL["clay"], "#FFFFFF", 10.5))
-
-    checks = [
-        ("College Tracksuit", "Approved P.T. T-shirt", "& track pants"),
-        ("Sports Footwear", "Laced running shoes", "& cotton socks"),
-        ("Hydration & Towel", "1L water bottle &", "personal hand towel"),
-        ("P.E. Project Book", "Weekly fitness log,", "yoga & BMI charts"),
-        ("Roll Attendance", "Verify signature /", "muster before exit"),
-    ]
-    for i, (hd, s1, s2) in enumerate(checks):
-        cx = 48 + i * 174
-        parts.append(f'<rect x="{cx}" y="424" width="162" height="72" rx="10" fill="{PAL["card"]}" stroke="{PAL["clay_bd"]}" stroke-width="1.3"/>')
-        parts.append(f'<circle cx="{cx+20}" cy="444" r="8" fill="{PAL["moss"]}"/>')
-        parts.append(_txt(cx + 20, 448, "v", 10, "#FFFFFF", "700", "middle", mono=True))
-        parts.append(_txt(cx + 34, 448, hd, 11.2, PAL["ink"], "700"))
-        parts.append(_txt(cx + 14, 469, s1, 10.4, PAL["ink2"], "500"))
-        parts.append(_txt(cx + 14, 485, s2, 10.4, PAL["muted"], "400"))
+    # Bottom Reminder Strip
+    parts.append(f'<rect x="34" y="468" width="892" height="40" rx="10" fill="{PAL["rail"]}" stroke="{PAL["border_strong"]}" stroke-width="1.3"/>')
+    parts.append(_txt(480, 492, "STRICTLY IN-SYLLABUS:  No extra-syllabus drills — follow only official Dept. of Physical Education Wednesday instructions.", 11.2, PAL["ink"], "700", "middle"))
 
     svg = wrap_svg(
         "PT-1.2",
-        "Wednesday P.T. Session — 3-Phase Protocol & Checklist",
-        "Standard 50-minute ground structure (10m Warm-Up -> 30m Conditioning -> 10m Cool-Down) + mandatory kit",
+        "Official FY Physical Education Compliance Checklist",
+        "Six mandatory MES Abasaheb Garware College FY P.E. requirements: Attendance, Uniform, Project Book, Exam & Medical Checkup",
         "\n  ".join(parts),
     )
     return _item(
-        "pt-wednesday-session-flow",
+        "pt-official-requirements",
         "sub-pt",
         "sub-pt-u1",
         "PT-1.2",
-        "Wednesday P.T. 3-Phase Protocol",
-        "Three-phase Wednesday Physical Training flow (Warm-Up 10m, Ground Drills 30m, Cool-Down 10m) paired with the mandatory uniform and project book checklist.",
-        ["pt", "wednesday-pt", "warmup", "conditioning", "checklist"],
-        svg,
-    )
-
-
-def _d23_pt_surya_namaskar_12() -> dict:
-    parts = []
-    cx, cy = 480, 304
-
-    # Subtle clockwise guide ellipse connecting the 12 postures
-    parts.append(f'<ellipse cx="{cx}" cy="{cy}" rx="340" ry="166" fill="none" stroke="{PAL["ochre_bd"]}" stroke-width="2.4" stroke-dasharray="8,6"/>')
-
-    # Center Sun Motif & Legend
-    parts.append(f'<circle cx="{cx}" cy="{cy-22}" r="42" fill="{PAL["ochre_bg"]}" stroke="{PAL["ochre"]}" stroke-width="2.2"/>')
-    # Subtle sun rays
-    for a in range(0, 360, 30):
-        rad = math.radians(a)
-        x1, y1 = cx + 46 * math.cos(rad), (cy - 22) + 46 * math.sin(rad)
-        x2, y2 = cx + 56 * math.cos(rad), (cy - 22) + 56 * math.sin(rad)
-        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{PAL["ochre"]}" stroke-width="2" stroke-linecap="round"/>')
-    parts.append(_txt(cx, cy - 26, "SURYA", 12, PAL["ochre"], "700", "middle", mono=True))
-    parts.append(_txt(cx, cy - 10, "NAMASKAR", 11.5, PAL["ink"], "700", "middle"))
-    parts.append(_txt(cx, cy + 5, "12 Poses", 10, PAL["muted"], "600", "middle"))
-
-    # Breath legend inside center clear zone (y=342..392)
-    parts.append(_txt(cx, cy + 50, "BREATHING CUE KEY (CLOCKWISE 1 -> 12)", 10.2, PAL["ink2"], "700", "middle", mono=True))
-    parts.append(_pill(cx - 144, cy + 60, 88, 22, "INHALE", PAL["moss_bg"], PAL["moss"], PAL["moss"], 10))
-    parts.append(_pill(cx - 44, cy + 60, 88, 22, "EXHALE", PAL["clay_bg"], PAL["clay"], PAL["clay"], 10))
-    parts.append(_pill(cx + 56, cy + 60, 88, 22, "HOLD", PAL["ochre_bg"], PAL["ochre"], PAL["ochre"], 10))
-
-    # 12 Clockwise Pose Cards (168x48 each, zero overlap verified!)
-    poses = [
-        (1, "Pranamasana", "Prayer Pose", "EXHALE", 396, 94),
-        (2, "Hasta Uttanasana", "Raised Arms", "INHALE", 594, 114),
-        (3, "Padahastasana", "Forward Bend", "EXHALE", 752, 174),
-        (4, "Ashwa Sanchalan", "Equestrian Pose", "INHALE", 760, 258),
-        (5, "Dandasana", "Plank / Stick", "EXHALE", 752, 342),
-        (6, "Ashtanga Namaskar", "8-Limb Salute", "HOLD", 594, 408),
-        (7, "Bhujangasana", "Cobra Pose", "INHALE", 396, 464),
-        (8, "Adho Mukha", "Mountain / Dog", "EXHALE", 198, 408),
-        (9, "Ashwa Sanchalan", "Equestrian (Opp)", "INHALE", 40, 342),
-        (10, "Padahastasana", "Forward Bend", "EXHALE", 32, 258),
-        (11, "Hasta Uttanasana", "Raised Arms", "INHALE", 40, 174),
-        (12, "Pranamasana", "Prayer Return", "EXHALE", 198, 114),
-    ]
-
-    breath_style = {
-        "INHALE": (PAL["moss"], PAL["moss_bg"], PAL["moss_bd"]),
-        "EXHALE": (PAL["clay"], PAL["clay_bg"], PAL["clay_bd"]),
-        "HOLD": (PAL["ochre"], PAL["ochre_bg"], PAL["ochre_bd"]),
-    }
-
-    for num, sanskrit, eng, br, x, y in poses:
-        col, bg, bd = breath_style[br]
-        w, h = 168, 48
-        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{PAL["card"]}" stroke="{col}" stroke-width="1.6"/>')
-        # Number circle on left edge
-        parts.append(f'<circle cx="{x+18}" cy="{y+24}" r="12" fill="{col}"/>')
-        parts.append(_txt(x + 18, y + 28, str(num), 10.5, "#FFFFFF", "700", "middle", mono=True))
-        # Pose text
-        parts.append(_txt(x + 36, y + 19, sanskrit, 10.6, PAL["ink"], "700"))
-        parts.append(_txt(x + 36, y + 36, eng, 9.8, PAL["muted"], "500"))
-        # Breath pill on bottom-right corner
-        parts.append(_badge(x + 118, y + 27, 45, 16, br[:3], bg, bd, col, 8.8, mono=True, rx=4))
-
-    svg = wrap_svg(
-        "PT-1.3",
-        "Surya Namaskar — 12-Step Circular Posture Sequence",
-        "Complete Sun Salutation cycle synchronized with Inhale (INH), Exhale (EXH), and Hold (HOL) breathing",
-        "\n  ".join(parts),
-    )
-    return _item(
-        "pt-surya-namaskar-12",
-        "sub-pt",
-        "sub-pt-u1",
-        "PT-1.3",
-        "Surya Namaskar 12-Step Sequence",
-        "Circular 12-step Surya Namaskar posture sequence displaying Sanskrit and English pose names synchronized with inhale, exhale, and hold breathing cues.",
-        ["pt", "yoga", "surya-namaskar", "breathing", "postures"],
-        svg,
-    )
-
-
-def _d24_pt_fitness_bmi_zones() -> dict:
-    parts = []
-
-    # TOP HALF: BMI REFERENCE SCALE (y=98..278)
-    parts.append(f'<rect x="32" y="98" width="896" height="182" rx="14" fill="{PAL["card"]}" stroke="{PAL["border_strong"]}" stroke-width="1.5"/>')
-    parts.append(_txt(52, 126, "1. BODY MASS INDEX (BMI) REFERENCE SCALE", 13.5, PAL["ink"], "700"))
-    parts.append(_badge(642, 109, 268, 24, "BMI = Weight (kg) / Height^2 (m^2)", PAL["rail"], PAL["border_strong"], PAL["moss"], 10.5))
-
-    # 4 BMI Color Bands spanning x=52..908 (total 856px)
-    bmi_segs = [
-        (52, 186, "< 18.5", "UNDERWEIGHT", "Build lean mass", PAL["slate"], PAL["slate_bg"]),
-        (244, 244, "18.5 – 24.9", "HEALTHY NORMAL", "Target student zone", PAL["moss"], PAL["moss_bg"]),
-        (494, 200, "25.0 – 29.9", "OVERWEIGHT", "Increase cardio", PAL["ochre"], PAL["ochre_bg"]),
-        (700, 208, ">= 30.0", "OBESE", "Medical & diet plan", PAL["brick"], PAL["brick_bg"]),
-    ]
-    for sx, sw, rng, lbl, tip, col, bg in bmi_segs:
-        parts.append(f'<rect x="{sx}" y="148" width="{sw}" height="56" rx="10" fill="{bg}" stroke="{col}" stroke-width="1.8"/>')
-        parts.append(_txt(sx + sw / 2, 170, rng, 13.5, col, "700", "middle", mono=True))
-        parts.append(_txt(sx + sw / 2, 190, lbl, 10.5, PAL["ink"], "700", "middle"))
-        parts.append(_txt(sx + sw / 2, 224, tip, 10.5, PAL["muted"], "600", "middle"))
-
-    # BMI Worked Example Strip
-    parts.append(f'<rect x="52" y="238" width="856" height="28" rx="8" fill="{PAL["moss_bg"]}" stroke="{PAL["moss_bd"]}"/>')
-    parts.append(_txt(480, 256, "WORKED EXAMPLE:   Weight = 64 kg, Height = 1.72 m  ->  BMI = 64 / (1.72 x 1.72) = 21.6 kg/m^2  (Healthy Normal)", 11.2, PAL["moss"], "700", "middle", mono=True))
-
-    # BOTTOM HALF: AEROBIC HEART-RATE TRAINING ZONES (y=296..512)
-    parts.append(f'<rect x="32" y="296" width="896" height="216" rx="14" fill="{PAL["card"]}" stroke="{PAL["border_strong"]}" stroke-width="1.5"/>')
-    parts.append(_txt(52, 324, "2. AEROBIC HEART-RATE TRAINING ZONES", 13.5, PAL["ink"], "700"))
-    parts.append(_badge(598, 307, 312, 24, "Max HR = 220 - Age   (Age 19 -> 201 bpm)", PAL["clay_bg"], PAL["clay_bd"], PAL["clay"], 10.5))
-
-    zones = [
-        ("Zone 1 • Warm-Up", "50–60%", "101–121 bpm", "Recovery, walking & mobility", 230, PAL["slate"], PAL["slate_bg"]),
-        ("Zone 2 • Fat Burn", "60–70%", "121–141 bpm", "Aerobic base & steady jogging", 310, PAL["moss"], PAL["moss_bg"]),
-        ("Zone 3 • Cardio", "70–80%", "141–161 bpm", "Optimal P.T. endurance training", 390, PAL["ochre"], PAL["ochre_bg"]),
-        ("Zone 4 • Anaerobic", "80–90%", "161–181 bpm", "Sprint intervals & speed power", 460, PAL["clay"], PAL["clay_bg"]),
-    ]
-
-    for i, (zname, pct, bpm, desc, bw, col, bg) in enumerate(zones):
-        zy = 342 + i * 40
-        parts.append(_txt(52, zy + 20, zname, 11.8, PAL["ink"], "700"))
-        parts.append(_badge(194, zy + 4, 64, 24, pct, bg, col, col, 10.2))
-        # Track background
-        parts.append(f'<rect x="270" y="{zy+6}" width="460" height="20" rx="10" fill="{PAL["rail"]}"/>')
-        # Filled intensity bar
-        parts.append(f'<rect x="270" y="{zy+6}" width="{bw}" height="20" rx="10" fill="{col}" opacity="0.88"/>')
-        parts.append(_txt(280, zy + 20, desc, 10.4, "#FFFFFF", "700"))
-        # BPM readout on right
-        parts.append(_badge(744, zy + 4, 164, 24, bpm + " (Age 19)", PAL["rail"], PAL["border_strong"], PAL["ink"], 10))
-
-    svg = wrap_svg(
-        "PT-1.4",
-        "Fitness Assessment — BMI Scale & Heart-Rate Zones",
-        "WHO Body Mass Index classification paired with 50%–90% Max Heart Rate aerobic training zones",
-        "\n  ".join(parts),
-    )
-    return _item(
-        "pt-fitness-bmi-zones",
-        "sub-pt",
-        "sub-pt-u1",
-        "PT-1.4",
-        "BMI Scale & Heart-Rate Training Zones",
-        "Dual fitness reference chart featuring the 4-band BMI classification ruler and 50%–90% Max Heart Rate aerobic training zones.",
-        ["pt", "bmi", "heart-rate", "fitness", "cardio"],
+        "Official FY P.E. Compliance Checklist",
+        "Six official First-Year Physical Education requirements from the Garware College Prospectus: Wednesday schedule, 10/15 attendance floor, Track Suit & Sports Shoes, P.T. Project Book, Term 2 Exam (including NSS/NCC rule), and FY Medical Checkup.",
+        ["pt", "physical-education", "prospectus", "rules", "checklist"],
         svg,
     )
 
 
 def get_humanities_pt_diagrams() -> list:
-    """Return all 24 Humanities & Physical Education SVG diagrams."""
+    """Return all 22 Humanities & Strictly In-Syllabus Physical Education SVG diagrams."""
     return [
         # English (8)
         _d01_eng_literary_gleam_matrix(),
@@ -2197,9 +2051,7 @@ def get_humanities_pt_diagrams() -> list:
         _d18_iks_bhakti_sufi_synthesis(),
         _d19_iks_math_astronomy_timeline(),
         _d20_iks_ayurveda_tridosha(),
-        # Physical Education (4)
+        # Physical Education (2 strictly in-syllabus)
         _d21_pt_sem1_15_10_roadmap(),
-        _d22_pt_wednesday_session_flow(),
-        _d23_pt_surya_namaskar_12(),
-        _d24_pt_fitness_bmi_zones(),
+        _d22_pt_official_requirements(),
     ]

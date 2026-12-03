@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import {
   Award,
   BookOpen,
-  Calendar,
-  Cloud,
   FileText,
   FlaskConical,
   LayoutDashboard,
   RefreshCw,
   Search,
   Timer,
+  UserCircle2,
 } from 'lucide-react';
 import { useAppStore } from './store/useAppStore';
 import { DashboardView } from './components/DashboardView';
@@ -18,10 +17,10 @@ import { LabsVivaView } from './components/LabsVivaView';
 import { CetArenaView } from './components/CetArenaView';
 import { NotesView } from './components/NotesView';
 import { MarksSgpaView } from './components/MarksSgpaView';
-import { SchedulePtView } from './components/SchedulePtView';
 import { SyncCenterView } from './components/SyncCenterView';
 import { CommandPalette } from './components/ui/CommandPalette';
 import { LaunchSplash } from './components/LaunchSplash';
+import { AuthGate } from './components/AuthGate';
 
 const NAV_GROUPS = [
   {
@@ -41,11 +40,8 @@ const NAV_GROUPS = [
     ],
   },
   {
-    heading: 'Schedule & Sync',
-    items: [
-      { id: 'schedule', label: 'Timetable & Wed P.T.', icon: Calendar },
-      { id: 'sync', label: 'Account & Sync', icon: Cloud },
-    ],
+    heading: 'Account & Profile',
+    items: [{ id: 'sync', label: 'Profile & Sync', icon: UserCircle2 }],
   },
 ];
 
@@ -72,9 +68,36 @@ export default function App() {
   const activeLabel = ALL_NAV.find((n) => n.id === tab)?.label ?? 'Overview';
   const totalPending = store.pendingCounts.dirtyRows + store.pendingCounts.pendingPhotos;
 
+  // Mandatory Auth Gate for brand-new / signed-out users when Firebase is configured
+  if (store.cloudReady && !store.authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F4EF] text-[#1C1917]">
+        {store.meta.showLaunchSplash !== false && <LaunchSplash />}
+        <div className="text-xs font-medium text-[#78716C]">Preparing ACCI OS workspace...</div>
+      </div>
+    );
+  }
+
+  if (store.cloudReady && store.authReady && !store.authUser) {
+    return (
+      <>
+        {store.meta.showLaunchSplash !== false && <LaunchSplash />}
+        <AuthGate
+          defaultBatch={store.meta.selectedBatch}
+          authBusy={store.authBusy}
+          authError={store.authError}
+          isOnline={store.isOnline}
+          onSignIn={store.signIn}
+          onSignUp={store.signUp}
+          onSendReset={store.sendReset}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="flex min-h-screen bg-[#F6F4EF] text-[#1C1917]">
-      <LaunchSplash />
+      {store.meta.showLaunchSplash !== false && <LaunchSplash />}
       {/* Fixed 248px Warm Parchment Studio Sidebar */}
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-[#E6E1D6] bg-[#EFECE4] px-3.5 py-5 md:flex">
         <div className="mb-6 flex items-center gap-3 px-2">
@@ -89,7 +112,9 @@ export default function App() {
             <h1 className="truncate text-sm font-bold tracking-tight text-[#1C1917]">
               ACCI OS
             </h1>
-            <p className="truncate text-[11px] text-[#78716C]">Garware • FY Sem I</p>
+            <p className="truncate text-[11px] text-[#78716C]">
+              Garware • {store.meta.division || 'Div A'} • {store.meta.selectedBatch}
+            </p>
           </div>
         </div>
 
@@ -125,10 +150,13 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="mt-4 rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-3 text-xs">
+        <button
+          onClick={() => setTab('sync')}
+          className="mt-4 w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-3 text-left text-xs transition hover:border-[#C7DBC9]"
+        >
           <div className="flex items-center justify-between">
-            <span className="truncate font-medium text-[#57534E]">
-              {store.authUser ? store.authUser.displayName : 'Local Storage'}
+            <span className="truncate font-semibold text-[#1C1917]">
+              {store.authUser ? store.authUser.displayName : 'Local Profile'}
             </span>
             <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#2D4F38]">
               <span
@@ -136,7 +164,7 @@ export default function App() {
                   store.isOnline ? 'bg-[#2D4F38]' : 'bg-[#B2542D]'
                 }`}
               />
-              {store.isOnline ? (store.authUser ? 'Synced' : 'Online') : 'Offline'}
+              Batch {store.meta.selectedBatch}
             </span>
           </div>
           <p className="mt-1 truncate text-[11px] text-[#78716C] tabular-nums">
@@ -146,7 +174,7 @@ export default function App() {
                 : 'All changes saved locally'
               : `${store.pendingCounts.dirtyRows} edits • ${store.pendingCounts.pendingPhotos} photos queued`}
           </p>
-        </div>
+        </button>
       </aside>
 
       {/* Main Content Area */}
@@ -166,7 +194,7 @@ export default function App() {
               className="inline-flex items-center gap-2 rounded-lg border border-[#E6E1D6] bg-white px-3 py-1.5 text-xs text-[#78716C] shadow-[0_1px_1px_rgba(28,25,23,0.03)] transition hover:border-[#D6CFC2] hover:text-[#1C1917]"
             >
               <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Search syllabus, slides, labs...</span>
+              <span className="hidden sm:inline">Search syllabus, notes, labs...</span>
               <kbd className="rounded border border-[#E6E1D6] bg-[#FAF8F4] px-1.5 py-0.5 font-mono text-[10px] text-[#78716C]">
                 Ctrl K
               </kbd>
@@ -204,11 +232,15 @@ export default function App() {
             <DashboardView
               db={store.db}
               selectedBatch={store.meta.selectedBatch}
+              division={store.meta.division || 'Div A'}
+              targetSgpa={store.meta.targetSgpa || 9.0}
               pendingRows={store.pendingCounts.dirtyRows}
               pendingPhotos={store.pendingCounts.pendingPhotos}
               onNavigate={setTab}
               onSyncNow={() => void store.syncNow()}
               onUpdatePortal={(id, lessons) => store.updatePortalLessons(id, lessons)}
+              onLogAttendance={store.logAttendance}
+              onUndoPtAttendance={store.undoLastPtAttendance}
             />
           )}
           {tab === 'syllabus' && (
@@ -234,21 +266,13 @@ export default function App() {
           {tab === 'notes' && (
             <NotesView
               db={store.db}
+              defaultPaperMode={store.meta.defaultPaperMode}
               onUpsertNote={store.upsertNote}
               onAttachPhoto={store.attachFileOffline}
             />
           )}
           {tab === 'marks' && (
             <MarksSgpaView db={store.db} onUpdateMarks={store.updateAssessmentMarks} />
-          )}
-          {tab === 'schedule' && (
-            <SchedulePtView
-              db={store.db}
-              selectedBatch={store.meta.selectedBatch}
-              onChangeBatch={(b) => store.updateMeta({ selectedBatch: b })}
-              onLogAttendance={store.logAttendance}
-              onUndoPtAttendance={store.undoLastPtAttendance}
-            />
           )}
           {tab === 'sync' && (
             <SyncCenterView
@@ -261,6 +285,7 @@ export default function App() {
               authUser={store.authUser}
               authBusy={store.authBusy}
               authError={store.authError}
+              profileSaving={store.profileSaving}
               cloudReady={store.cloudReady}
               onSignIn={store.signIn}
               onSignUp={store.signUp}
@@ -268,6 +293,7 @@ export default function App() {
               onSignOut={store.signOut}
               onSyncNow={() => void store.syncNow()}
               onImportPack={store.importPackJson}
+              onUpdateProfile={store.updateStudentProfile}
             />
           )}
         </main>
@@ -277,7 +303,10 @@ export default function App() {
         open={paletteOpen}
         db={store.db}
         onClose={() => setPaletteOpen(false)}
-        onJump={(target) => setTab(target)}
+        onJump={(nextTab) => {
+          setTab(nextTab);
+          setPaletteOpen(false);
+        }}
       />
     </div>
   );

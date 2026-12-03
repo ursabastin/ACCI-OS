@@ -1000,7 +1000,7 @@
     "unitId": "sub-elec-u3",
     "figCode": "ELC-3.6",
     "title": "Physical 7-Segment LED Display (Lab #7 Reference)",
-    "caption": "Common-anode / common-cathode 7-segment display driven by BCD-to-7-segment decoder IC 7447 to show decimal digits 0–9.",
+    "caption": "Common-anode / common-cathode 7-segment display driven by BCD-to-7-segment decoder IC 7447 to show decimal digits 0-9.",
     "sourceType": "wikimedia",
     "license": "CC BY-SA 4.0",
     "attribution": "Fil22plm • Wikimedia Commons",
@@ -1615,6 +1615,26 @@
     ]
   },
   {
+    "id": "eng-magi-tortoise-combs",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.10",
+    "title": "The Gift of the Magi — The Jeweled Tortoise-Shell Combs",
+    "caption": "The pure tortoise-shell combs with jeweled rims Della had worshipped in a Broadway shop window — now resting beside her clipped curls.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Rept0n1x • Wikimedia Commons",
+    "width": 1003,
+    "height": 660,
+    "tags": [
+      "english",
+      "prose",
+      "gift of the magi",
+      "combs",
+      "symbol"
+    ]
+  },
+  {
     "id": "eng-gift-of-magi-scene",
     "subjectId": "sub-eng",
     "unitId": "sub-eng-u1",
@@ -1675,6 +1695,106 @@
     ]
   },
   {
+    "id": "eng-steam-road-roller",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.5",
+    "title": "Engine Trouble — A Real Vintage Steam Road-Roller",
+    "caption": "Imagine winning this towering, immovable 10-ton iron machine on a 2-anna lottery ticket — the exact comic weight hanging over Narayan's narrator.",
+    "sourceType": "wikimedia",
+    "license": "Public domain",
+    "attribution": "KaHe • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "english",
+      "prose",
+      "engine trouble",
+      "road roller",
+      "rk narayan"
+    ]
+  },
+  {
+    "id": "eng-temple-elephant-real",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.6",
+    "title": "Engine Trouble — The Hired Temple Elephant",
+    "caption": "The narrator's desperate plan: hiring a temple elephant, 50 coolies, and a dismissed bus driver — ending with a smashed compound wall and arrest.",
+    "sourceType": "wikimedia",
+    "license": "CC BY 2.5",
+    "attribution": "Challiyan at Malayalam Wikipedia • Wikimedia Commons",
+    "width": 993,
+    "height": 660,
+    "tags": [
+      "english",
+      "prose",
+      "engine trouble",
+      "elephant",
+      "malgudi"
+    ]
+  },
+  {
+    "id": "eng-malgudi-town-street",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.7",
+    "title": "Engine Trouble — Setting & Mood of Malgudi",
+    "caption": "The warm, bustling everyday rhythm of R. K. Narayan's fictional South Indian town where small bureaucratic notices spiral into hilarious chaos.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 2.0",
+    "attribution": "Avinash Bhat • Wikimedia Commons",
+    "width": 994,
+    "height": 660,
+    "tags": [
+      "english",
+      "prose",
+      "engine trouble",
+      "malgudi",
+      "setting"
+    ]
+  },
+  {
+    "id": "eng-magi-ny-winter",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.8",
+    "title": "The Gift of the Magi — 1905 New York Christmas Eve Mood",
+    "caption": "Cold gray December streets outside Della and Jim's modest $8-a-week flat — setting the quiet ache of loving deeply with only $1.87 in hand.",
+    "sourceType": "wikimedia",
+    "license": "No restrictions",
+    "attribution": "Internet Archive Book Images • Wikimedia Commons",
+    "width": 1004,
+    "height": 660,
+    "tags": [
+      "english",
+      "prose",
+      "gift of the magi",
+      "o henry",
+      "setting"
+    ]
+  },
+  {
+    "id": "eng-magi-pocket-watch",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.9",
+    "title": "The Gift of the Magi — Jim's Heirloom Gold Watch",
+    "caption": "Passed down from Jim's grandfather and father — the proud treasure he quietly sacrifices to buy Della's jeweled combs.",
+    "sourceType": "wikimedia",
+    "license": "CC0",
+    "attribution": "Anonymous (Warsaw)Unknown author • Wikimedia Commons",
+    "width": 997,
+    "height": 660,
+    "tags": [
+      "english",
+      "prose",
+      "gift of the magi",
+      "watch",
+      "symbol"
+    ]
+  },
+  {
     "id": "eng-red-red-rose-scene",
     "subjectId": "sub-eng",
     "unitId": "sub-eng-u2",
@@ -1711,6 +1831,126 @@
       "poetry",
       "dilip chitre",
       "banyan tree",
+      "urbanization"
+    ]
+  },
+  {
+    "id": "eng-rose-dew-macro",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.3",
+    "title": "A Red, Red Rose — 'Newly Sprung in June'",
+    "caption": "Vivid sensory opening simile of Robert Burns's lyric: love as fresh, intense, and unmistakably alive as a dew-drenched crimson rose in June.",
+    "sourceType": "wikimedia",
+    "license": "No restrictions",
+    "attribution": "John Lewis Childs (Firm); • Wikimedia Commons",
+    "width": 1080,
+    "height": 581,
+    "tags": [
+      "english",
+      "poetry",
+      "robert burns",
+      "rose",
+      "simile"
+    ]
+  },
+  {
+    "id": "eng-scottish-highland-sea",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.4",
+    "title": "A Red, Red Rose — 'Till a' the Seas Gang Dry'",
+    "caption": "Sweeping coastal vastness evoking Burns's cosmic hyperbole: devotion that outlasts evaporating oceans and rocks melting in the sun.",
+    "sourceType": "wikimedia",
+    "license": "Attribution",
+    "attribution": "European Space Agency • Wikimedia Commons",
+    "width": 1003,
+    "height": 660,
+    "tags": [
+      "english",
+      "poetry",
+      "robert burns",
+      "scotland",
+      "hyperbole"
+    ]
+  },
+  {
+    "id": "eng-hourglass-sands",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.5",
+    "title": "A Red, Red Rose — 'While the Sands o' Life Shall Run'",
+    "caption": "The quiet mortality metaphor in Stanza 3: loving tenderly for every falling grain of lifetime before bidding a brief farewell across ten thousand miles.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Aaaatu • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "english",
+      "poetry",
+      "robert burns",
+      "hourglass",
+      "metaphor"
+    ]
+  },
+  {
+    "id": "eng-banyan-house-courtyard",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.6",
+    "title": "The Felling of The Banyan Tree — The Ancestral Baroda House",
+    "caption": "Place memory of the narrator's grandmother and ancestral house on the hill before his father ordered every surrounding tree cleared.",
+    "sourceType": "wikimedia",
+    "license": "No restrictions",
+    "attribution": "Internet Archive Book Images • Wikimedia Commons",
+    "width": 1003,
+    "height": 660,
+    "tags": [
+      "english",
+      "poetry",
+      "dilip chitre",
+      "banyan",
+      "baroda"
+    ]
+  },
+  {
+    "id": "eng-felled-tree-rings",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.7",
+    "title": "The Felling of The Banyan Tree — 'Two Hundred Years of Rings'",
+    "caption": "Fifty men chopping for seven days reveal two centuries of silent growth rings — witnessing the raw grief of uprooted heritage and nature.",
+    "sourceType": "wikimedia",
+    "license": "Public domain",
+    "attribution": "R6, State &amp; Private Forestry, Forest Health Protection • Wikimedia Commons",
+    "width": 915,
+    "height": 660,
+    "tags": [
+      "english",
+      "poetry",
+      "dilip chitre",
+      "tree rings",
+      "imagery"
+    ]
+  },
+  {
+    "id": "eng-mumbai-concrete-skyline",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.8",
+    "title": "The Felling of The Banyan Tree — Moving to Concrete Mumbai",
+    "caption": "The haunting final contrast: leaving Baroda's living green canopy for Mumbai, where 'there are no trees except the one which grows and seethes in one's dreams.'",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Cididity Hat • Wikimedia Commons",
+    "width": 1080,
+    "height": 607,
+    "tags": [
+      "english",
+      "poetry",
+      "dilip chitre",
+      "mumbai",
       "urbanization"
     ]
   },
@@ -1835,6 +2075,46 @@
     ]
   },
   {
+    "id": "evs-earth-biosphere",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u1",
+    "figCode": "EVS-1.2",
+    "title": "Earth's Biosphere, Atmosphere & Hydrosphere",
+    "caption": "The thin life-supporting zone where lithosphere (land), hydrosphere (water), and atmosphere (air) intersect to sustain all ecosystems.",
+    "sourceType": "wikimedia",
+    "license": "Public domain",
+    "attribution": "NASA’s Terra satellite for the MODIS imageries, combined by • Wikimedia Commons",
+    "width": 1080,
+    "height": 607,
+    "tags": [
+      "evs",
+      "biosphere",
+      "atmosphere",
+      "earth",
+      "module 1"
+    ]
+  },
+  {
+    "id": "evs-abiotic-biotic-stream",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u1",
+    "figCode": "EVS-1.3",
+    "title": "Abiotic & Biotic Components Interacting in Nature",
+    "caption": "Sunlight, flowing water, soil, and rocks (abiotic) directly shape trees, moss, insects, and aquatic organisms (biotic) in one living habitat.",
+    "sourceType": "wikimedia",
+    "license": "No restrictions",
+    "attribution": "Byers, Andrew L., 1869- [from old catalog] comp; • Wikimedia Commons",
+    "width": 1080,
+    "height": 607,
+    "tags": [
+      "evs",
+      "abiotic",
+      "biotic",
+      "environment",
+      "module 1"
+    ]
+  },
+  {
     "id": "evs-ecological-pyramids",
     "subjectId": "sub-evs",
     "unitId": "sub-evs-u2",
@@ -1852,6 +2132,66 @@
       "lindeman",
       "energy-flow",
       "ecosystem"
+    ]
+  },
+  {
+    "id": "evs-desert-xerophyte",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.10",
+    "title": "Xerophytic Plant Adaptations in Arid Deserts",
+    "caption": "Fleshy water-storing stems, waxy cuticles, deep taproots, and leaves reduced to spines minimize transpiration loss in scorching desert heat.",
+    "sourceType": "wikimedia",
+    "license": "CC BY 2.0",
+    "attribution": "James St. John • Wikimedia Commons",
+    "width": 993,
+    "height": 660,
+    "tags": [
+      "evs",
+      "desert",
+      "xerophyte",
+      "cactus",
+      "adaptation"
+    ]
+  },
+  {
+    "id": "evs-freshwater-river",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.11",
+    "title": "Lotic Freshwater Ecosystem — Flowing River Habitat",
+    "caption": "Oxygen-rich running water ecosystems (rivers & streams) linking Himalayan snowmelt to fertile alluvial plains and coastal deltas.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "OmiAnjali Verma • Wikimedia Commons",
+    "width": 1080,
+    "height": 648,
+    "tags": [
+      "evs",
+      "aquatic",
+      "lotic",
+      "river",
+      "freshwater"
+    ]
+  },
+  {
+    "id": "evs-lake-wetland",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.12",
+    "title": "Lentic Lake & Wetland Ecosystem — Nature's Kidneys",
+    "caption": "Standing water bodies and Ramsar wetlands (Chilika, Loktak, Bharatpur) that filter pollutants, recharge groundwater, and shelter migratory birds.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Avik adhikari • Wikimedia Commons",
+    "width": 1080,
+    "height": 648,
+    "tags": [
+      "evs",
+      "aquatic",
+      "lentic",
+      "lake",
+      "wetland"
     ]
   },
   {
@@ -1935,6 +2275,86 @@
     ]
   },
   {
+    "id": "evs-tropical-rainforest",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.6",
+    "title": "Tropical Evergreen Rainforest — Multi-Layered Canopy",
+    "caption": "Dense evergreen trees receiving >200 cm annual rainfall (Western Ghats & Northeast India) with emergent, canopy, understory, and forest-floor strata.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Jeevan Jose, Kerala, India • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "evs",
+      "forest",
+      "rainforest",
+      "ecosystem",
+      "module 2"
+    ]
+  },
+  {
+    "id": "evs-deciduous-forest",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.7",
+    "title": "Tropical Deciduous (Monsoon) Forest — Teak & Sal Belt",
+    "caption": "India's most widespread forest ecosystem; trees shed leaves during dry summer months to conserve moisture and bloom vibrantly with monsoon rains.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Rohit Sharma • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "evs",
+      "forest",
+      "deciduous",
+      "monsoon",
+      "module 2"
+    ]
+  },
+  {
+    "id": "evs-coniferous-forest",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.8",
+    "title": "Temperate Coniferous Forest — Himalayan Pine & Deodar",
+    "caption": "Needle-leaved evergreens (Deodar, Pine, Spruce) adapted to cold mountain slopes, shedding snow easily with conical crowns.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "TXGemGem • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "evs",
+      "forest",
+      "coniferous",
+      "himalaya",
+      "module 2"
+    ]
+  },
+  {
+    "id": "evs-grassland-savanna",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.9",
+    "title": "Grassland Ecosystem — Open Grazing Food Chain",
+    "caption": "Dominated by grasses and seasonal herbs (Shola, Terai, Banni, Deccan grasslands) supporting herbivores, ground birds, and apex predators.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "A. J. T. Johnsingh, WWF-India and NCF • Wikimedia Commons",
+    "width": 566,
+    "height": 379,
+    "tags": [
+      "evs",
+      "grassland",
+      "savanna",
+      "ecosystem",
+      "module 2"
+    ]
+  },
+  {
     "id": "evs-renewable-vs-nonrenewable",
     "subjectId": "sub-evs",
     "unitId": "sub-evs-u3",
@@ -1952,6 +2372,106 @@
       "non-renewable",
       "deforestation",
       "resources"
+    ]
+  },
+  {
+    "id": "evs-deforestation-erosion",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u3",
+    "figCode": "EVS-3.2",
+    "title": "Deforestation & Topsoil Erosion — Land Degradation",
+    "caption": "Clearing forest cover strips binding roots, accelerating monsoon runoff, landslides, siltation of rivers, and permanent loss of fertile topsoil.",
+    "sourceType": "wikimedia",
+    "license": "Public domain",
+    "attribution": "Gene Daniels • Wikimedia Commons",
+    "width": 979,
+    "height": 660,
+    "tags": [
+      "evs",
+      "deforestation",
+      "soil erosion",
+      "land",
+      "module 3"
+    ]
+  },
+  {
+    "id": "evs-hydro-dam",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u3",
+    "figCode": "EVS-3.3",
+    "title": "Large Dams & Hydroelectric Water Resources",
+    "caption": "Multi-purpose river dams generate renewable hydropower and irrigation, while raising ecological debates over forest submergence and displacement.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Vijayakumarblathur • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "evs",
+      "water",
+      "dam",
+      "hydropower",
+      "module 3"
+    ]
+  },
+  {
+    "id": "evs-solar-wind-renewable",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u3",
+    "figCode": "EVS-3.4",
+    "title": "Clean Renewable Energy — Solar & Wind Power",
+    "caption": "Inexhaustible low-carbon energy sources driving India's transition away from finite fossil fuels and greenhouse gas emissions.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Ranjithsiji • Wikimedia Commons",
+    "width": 1003,
+    "height": 660,
+    "tags": [
+      "evs",
+      "renewable",
+      "solar",
+      "wind",
+      "energy"
+    ]
+  },
+  {
+    "id": "evs-coal-mining-fossil",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u3",
+    "figCode": "EVS-3.5",
+    "title": "Non-Renewable Fossil Fuels — Open-Cast Coal Mining",
+    "caption": "Finite geological carbon reserves whose extraction scars landscapes and whose combustion drives CO2 global warming and acid rain.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Andre Carrotflower • Wikimedia Commons",
+    "width": 1080,
+    "height": 648,
+    "tags": [
+      "evs",
+      "non-renewable",
+      "coal",
+      "fossil fuel",
+      "module 3"
+    ]
+  },
+  {
+    "id": "evs-rainwater-watershed",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u3",
+    "figCode": "EVS-3.6",
+    "title": "Watershed Management & Rainwater Harvesting",
+    "caption": "Contour bunding, check dams, and rooftop harvesting slow monsoon runoff to recharge village aquifers and prevent seasonal drought.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Monishasakthi96 • Wikimedia Commons",
+    "width": 1080,
+    "height": 608,
+    "tags": [
+      "evs",
+      "water",
+      "watershed",
+      "conservation",
+      "module 3"
     ]
   },
   {
@@ -1975,11 +2495,91 @@
     ]
   },
   {
+    "id": "evs-nilgiri-tahr",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.10",
+    "title": "Nilgiri Tahr — Endemic Mountain Ungulate of Western Ghats",
+    "caption": "Endemic to high-altitude Shola grasslands of the southern Western Ghats, illustrating why biodiversity hotspots require strict habitat protection.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Rahans • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "endemic",
+      "nilgiri tahr",
+      "western ghats"
+    ]
+  },
+  {
+    "id": "evs-seed-bank-exsitu",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.11",
+    "title": "Ex-Situ Conservation — Seed Banks & Botanical Gardens",
+    "caption": "Preserving threatened genetic diversity outside natural habitats via cryo-seed vaults, gene banks, botanical gardens, and captive breeding.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 2.0",
+    "attribution": "Cierra Martin for Crop Trust • Wikimedia Commons",
+    "width": 925,
+    "height": 660,
+    "tags": [
+      "evs",
+      "conservation",
+      "ex-situ",
+      "seed bank",
+      "botanical garden"
+    ]
+  },
+  {
+    "id": "evs-indo-burma-hotspot",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.12",
+    "title": "Indo-Burma Biodiversity Hotspot — Northeast India",
+    "caption": "Misty hills of Meghalaya, Manipur, and Mizoram showcasing extraordinary orchid, freshwater fish, and community-conserved forest richness.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Himanshu Tyagi • Wikimedia Commons",
+    "width": 993,
+    "height": 660,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "hotspot",
+      "indo-burma",
+      "northeast india"
+    ]
+  },
+  {
+    "id": "evs-air-water-pollution",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.13",
+    "title": "Threats to Biodiversity — Habitat Loss & Pollution",
+    "caption": "Industrial emissions, plastic waste, urban sprawl, and river contamination form the primary anthropogenic pressures driving species decline.",
+    "sourceType": "wikimedia",
+    "license": "Public domain",
+    "attribution": "NASA • Wikimedia Commons",
+    "width": 720,
+    "height": 480,
+    "tags": [
+      "evs",
+      "threats",
+      "pollution",
+      "habitat loss",
+      "module 4"
+    ]
+  },
+  {
     "id": "evs-western-ghats-hotspot",
     "subjectId": "sub-evs",
     "unitId": "sub-evs-u4",
     "figCode": "EVS-4.2",
-    "title": "Western Ghats — Global Biodiversity Hotspot (Maharashtra–Kerala)",
+    "title": "Western Ghats — Global Biodiversity Hotspot (Maharashtra-Kerala)",
     "caption": "One of the world's 8 hottest biodiversity hotspots along the Sahyadri escarpment, harboring high amphibian, plant, and mammal endemism.",
     "sourceType": "wikimedia",
     "license": "CC BY-SA 4.0",
@@ -2055,6 +2655,86 @@
     ]
   },
   {
+    "id": "evs-bengal-tiger",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.6",
+    "title": "Royal Bengal Tiger — Project Tiger Flagship Species",
+    "caption": "Apex predator and umbrella species of Indian forests; protecting tiger reserves safeguards entire watersheds and food webs.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Giles Laurent • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "tiger",
+      "project tiger",
+      "megadiversity"
+    ]
+  },
+  {
+    "id": "evs-asiatic-lion-gir",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.7",
+    "title": "Asiatic Lion (Gir National Park) — Endemic Indian Wildlife",
+    "caption": "Found naturally nowhere else on Earth except Gujarat's Gir dry deciduous forest — a classic example of regional endemism and recovery.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Bernard Gagnon • Wikimedia Commons",
+    "width": 1025,
+    "height": 660,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "endemic",
+      "asiatic lion",
+      "gir"
+    ]
+  },
+  {
+    "id": "evs-snow-leopard",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.8",
+    "title": "Snow Leopard — High-Altitude Trans-Himalayan Predator",
+    "caption": "Elusive cold-adapted indicator species of Ladakh, Spiti, and alpine Himalayan ranges facing climate warming and habitat fragmentation.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 3.0",
+    "attribution": "kallerna • Wikimedia Commons",
+    "width": 990,
+    "height": 660,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "snow leopard",
+      "himalaya",
+      "endangered"
+    ]
+  },
+  {
+    "id": "evs-olive-ridley-turtle",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.9",
+    "title": "Olive Ridley Sea Turtles — Coastal Marine Biodiversity",
+    "caption": "Mass nesting ('arribada') along Odisha's Gahirmatha & Rushikulya beaches — vulnerable to coastal lighting, plastic debris, and fishing nets.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 3.0",
+    "attribution": "Claudio Giovenzana • Wikimedia Commons",
+    "width": 993,
+    "height": 660,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "marine",
+      "turtle",
+      "conservation"
+    ]
+  },
+  {
     "id": "iks-chaturdasha-vidyasthana",
     "subjectId": "sub-iks",
     "unitId": "sub-iks-u1",
@@ -2100,7 +2780,7 @@
     "unitId": "sub-iks-u1",
     "figCode": "IKS-1.3",
     "title": "Nalanda Mahavihara — Ancient Indian Residential University",
-    "caption": "UNESCO World Heritage red-brick monastic university in Bihar (5th–12th century CE), center of the Guru-Shishya Parampara and global scholarship.",
+    "caption": "UNESCO World Heritage red-brick monastic university in Bihar (5th-12th century CE), center of the Guru-Shishya Parampara and global scholarship.",
     "sourceType": "wikimedia",
     "license": "CC BY-SA 4.0",
     "attribution": "Sumitsurai • Wikimedia Commons",
@@ -2242,7 +2922,7 @@
     "unitId": "sub-iks-u3",
     "figCode": "IKS-3.5",
     "title": "Iron Pillar of Delhi — Ancient Rust-Resistant Metallurgy",
-    "caption": "7.2-meter forge-welded wrought iron pillar (4th–5th c. CE) protected by a high-phosphorus passive misawite film that resists corrosion for 1,600+ years.",
+    "caption": "7.2-meter forge-welded wrought iron pillar (4th-5th c. CE) protected by a high-phosphorus passive misawite film resisting corrosion for 1,600+ years.",
     "sourceType": "wikimedia",
     "license": "CC BY-SA 4.0",
     "attribution": "Hridya08 • Wikimedia Commons",
@@ -2261,7 +2941,7 @@
     "subjectId": "sub-iks",
     "unitId": "sub-iks-u3",
     "figCode": "IKS-3.6",
-    "title": "Indus–Sarasvati Urban Planning & Hydraulic Engineering",
+    "title": "Indus-Sarasvati Urban Planning & Hydraulic Engineering",
     "caption": "Baked-brick grid streets, waterproof reservoirs, and covered drainage systems from Bronze Age Indian urban civilization.",
     "sourceType": "wikimedia",
     "license": "CC BY 4.0",
@@ -2316,12 +2996,12 @@
     ]
   },
   {
-    "id": "pt-wednesday-session-flow",
+    "id": "pt-official-requirements",
     "subjectId": "sub-pt",
     "unitId": "sub-pt-u1",
     "figCode": "PT-1.2",
-    "title": "Wednesday P.T. 3-Phase Protocol",
-    "caption": "Three-phase Wednesday Physical Training flow (Warm-Up 10m, Ground Drills 30m, Cool-Down 10m) paired with the mandatory uniform and project book checklist.",
+    "title": "Official FY P.E. Compliance Checklist",
+    "caption": "Six official First-Year Physical Education requirements from the Garware College Prospectus: Wednesday schedule, 10/15 attendance floor, Track Suit & Sports Shoes, P.T. Project Book, Term 2 Exam (including NSS/NCC rule), and FY Medical Checkup.",
     "sourceType": "diagram",
     "license": "ACCI OS Original",
     "attribution": "ACCI OS Diagram Studio",
@@ -2329,50 +3009,30 @@
     "height": 700,
     "tags": [
       "pt",
-      "wednesday-pt",
-      "warmup",
-      "conditioning",
+      "physical-education",
+      "prospectus",
+      "rules",
       "checklist"
     ]
   },
   {
-    "id": "pt-surya-namaskar-12",
+    "id": "pt-college-ground-real",
     "subjectId": "sub-pt",
     "unitId": "sub-pt-u1",
     "figCode": "PT-1.3",
-    "title": "Surya Namaskar 12-Step Sequence",
-    "caption": "Circular 12-step Surya Namaskar posture sequence displaying Sanskrit and English pose names synchronized with inhale, exhale, and hold breathing cues.",
-    "sourceType": "diagram",
-    "license": "ACCI OS Original",
-    "attribution": "ACCI OS Diagram Studio",
-    "width": 1200,
-    "height": 700,
+    "title": "Wednesday College Ground — Compulsory FY P.E. Sessions",
+    "caption": "Every Wednesday on the college ground in mandatory Track Suit & Sports Shoes — complete at least 10 of 15 Semester I sessions to qualify.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 2.0",
+    "attribution": "Kate Jewell • Wikimedia Commons",
+    "width": 640,
+    "height": 427,
     "tags": [
       "pt",
-      "yoga",
-      "surya-namaskar",
-      "breathing",
-      "postures"
-    ]
-  },
-  {
-    "id": "pt-fitness-bmi-zones",
-    "subjectId": "sub-pt",
-    "unitId": "sub-pt-u1",
-    "figCode": "PT-1.4",
-    "title": "BMI Scale & Heart-Rate Training Zones",
-    "caption": "Dual fitness reference chart featuring the 4-band BMI classification ruler and 50%–90% Max Heart Rate aerobic training zones.",
-    "sourceType": "diagram",
-    "license": "ACCI OS Original",
-    "attribution": "ACCI OS Diagram Studio",
-    "width": 1200,
-    "height": 700,
-    "tags": [
-      "pt",
-      "bmi",
-      "heart-rate",
-      "fitness",
-      "cardio"
+      "pe",
+      "ground",
+      "wednesday",
+      "track"
     ]
   }
 ]

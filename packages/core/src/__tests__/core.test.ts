@@ -101,9 +101,19 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
     expect(snap1.mcqQuestions.length).toBe(1040); // 1,040 unique syllabus-verified MCQs
     expect(snap1.notes.length).toBe(34); // 28 core notes + 6 C/Math deep-dive notes
     expect(snap1.attendanceLogs.filter((l) => l.subjectId === 'sub-pt').length).toBe(5);
-    expect(VISUAL_MANIFEST.length).toBeGreaterThanOrEqual(110);
+    expect(VISUAL_MANIFEST.length).toBeGreaterThanOrEqual(150);
     expect(parseVisualUri('visual://c-1d-array-memory')).toBe('c-1d-array-memory');
     expect(getVisualById('c-1d-array-memory')?.subjectId).toBe('sub-c');
+    // v1.4.0 quality guarantees: zero Slide N headers in EVS notes & strictly in-syllabus P.E. visuals
+    const evsNotes = snap1.notes.filter((n) => n.subjectId === 'sub-evs');
+    expect(evsNotes.length).toBe(7);
+    for (const evs of evsNotes) {
+      expect(/^#{1,4}\s*Slide\s+\d+\b/im.test(evs.markdownBody)).toBe(false);
+    }
+    expect(getVisualById('pt-surya-namaskar-12')).toBeUndefined();
+    expect(getVisualById('pt-fitness-bmi-zones')).toBeUndefined();
+    expect(getVisualById('pt-official-requirements')?.subjectId).toBe('sub-pt');
+    expect(getVisualById('pt-college-ground-real')?.subjectId).toBe('sub-pt');
     for (const s of snap1.subjects) {
       expect(snap1.notes.some((n) => n.subjectId === s.id)).toBe(true);
     }
@@ -117,7 +127,7 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
     expect(snap2.notes.length).toBe(34);
     expect(snap2.attendanceLogs.filter((l) => l.subjectId === 'sub-pt').length).toBe(5);
 
-    // Non-destructive v1.0.0 -> v1.3.0 upgrade preserves user progress while adding new notes, visuals & 50 mocks
+    // Non-destructive v1.0.0 -> v1.4.0 upgrade preserves user progress while adding new notes, visuals & 50 mocks
     const legacySnap: AppDatabaseSnapshot = {
       ...snap1,
       semesters: [{ ...snap1.semesters[0], packVersion: '1.0.0-sem1' }],
@@ -129,7 +139,7 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
       ),
     };
     const upgraded = importSemesterPack(legacySnap, pack);
-    expect(upgraded.semesters[0].packVersion).toBe('1.3.0-sem1');
+    expect(upgraded.semesters[0].packVersion).toBe('1.4.0-sem1');
     expect(upgraded.notes.length).toBe(34);
     expect(upgraded.mcqBanks.length).toBe(50);
     expect(upgraded.mcqBanks.some((b) => b.id === 'bank-sem1-cet-100')).toBe(false);

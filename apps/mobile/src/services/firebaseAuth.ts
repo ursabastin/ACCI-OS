@@ -17,8 +17,10 @@ import {
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import {
   isFirebaseConfigured,
+  loadUserProfile,
   saveUserProfile,
   type CloudAuthUser,
+  type CloudUserProfile,
   type FirebaseAppConfig,
 } from '@bca/core';
 
@@ -158,4 +160,36 @@ export async function mobileSignOut(): Promise<void> {
   const fb = ensureFirebase();
   if (!fb) return;
   await signOut(fb.auth);
+}
+
+export async function fetchMobileUserProfile(uid: string): Promise<CloudUserProfile | null> {
+  const fb = ensureFirebase();
+  if (!fb) return null;
+  try {
+    return await loadUserProfile(fb.db, uid);
+  } catch {
+    return null;
+  }
+}
+
+export async function updateMobileUserProfile(
+  user: CloudAuthUser,
+  patch: { displayName: string; batch: string },
+): Promise<CloudUserProfile | null> {
+  const fb = ensureFirebase();
+  if (!fb) return null;
+  const cleanName = patch.displayName.trim() || user.displayName || user.email.split('@')[0] || 'Student';
+  if (fb.auth.currentUser && fb.auth.currentUser.displayName !== cleanName) {
+    try {
+      await updateProfile(fb.auth.currentUser, { displayName: cleanName });
+    } catch {
+      // ignore if offline
+    }
+  }
+  return saveUserProfile(fb.db, user.uid, {
+    email: user.email,
+    displayName: cleanName,
+    batch: patch.batch,
+    platform: Platform.OS === 'ios' ? 'ios' : Platform.OS === 'web' ? 'web' : 'android',
+  });
 }

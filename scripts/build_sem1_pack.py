@@ -11,6 +11,7 @@ if SCRIPT_DIR not in sys.path:
 from sem1_content.notes_c_web import NOTES_C_WEB
 from sem1_content.notes_elec_math_iks import NOTES_ELEC_MATH_IKS
 from sem1_content.notes_c_math_deep import NOTES_C_MATH_DEEP
+from sem1_content.evs_visual_chapters import transform_evs_note
 from sem1_content.mcqs_c_web import BANKS_C_WEB, MCQS_C_WEB
 from sem1_content.mcqs_elec_math import BANKS_ELEC_MATH, MCQS_ELEC_MATH
 from sem1_content.mcqs_evs_eng_iks_pt import BANKS_EVS_ENG_IKS_PT, MCQS_EVS_ENG_IKS_PT
@@ -601,17 +602,18 @@ for n in NOTES_C_WEB + NOTES_ELEC_MATH_IKS:
     })
 
 evs_files = [
-    ("evs-m1", "sub-evs-u1", "EVS Module 1: Introduction to Environmental Studies (31 Slides)", "01_Module_1_Intro_to_EVS_Verbatim.md", "official_slide"),
-    ("evs-m2p1", "sub-evs-u2", "EVS Module 2 (Part 1): Ecosystems — Forest, Grassland & Desert (106 Slides)", "02_Module_2_Ecosystems_Verbatim.md", "official_slide"),
-    ("evs-m2p2", "sub-evs-u2", "EVS Module 2 (Part 2): Aquatic Ecosystems Case Studies (9 Slides)", "02b_Module_2_Part2_Aquatic_Ecosystems_Generated.md", "generated_companion"),
-    ("evs-m3", "sub-evs-u3", "EVS Module 3: Natural Resources — Land, Deforestation, Water & Energy (23 Slides)", "05_Module_3_Natural_Resources_Generated.md", "generated_companion"),
-    ("evs-m4p1", "sub-evs-u4", "EVS Module 4 (Part 1): Biological Diversity, Zones & Hotspots (84 Slides)", "03_Module_4_Part1_Biological_Diversity_Verbatim.md", "official_slide"),
-    ("evs-m4p2", "sub-evs-u4", "EVS Module 4 (Part 2): India as a Mega-Biodiversity Nation (35 Slides)", "04_Module_4_Part2_Mega_Biodiversity_India_Verbatim.md", "official_slide"),
-    ("evs-m4p3", "sub-evs-u4", "EVS Module 4 (Part 3): Threats, In-situ/Ex-situ Conservation & 6 Biodiversity Values (14 Slides)", "06_Module_4_Part3_Threats_Conservation_and_Services_Generated.md", "generated_companion"),
+    ("evs-m1", "sub-evs-u1", "EVS Module 1: Introduction to Environmental Studies", "01_Module_1_Intro_to_EVS_Verbatim.md", "official_slide"),
+    ("evs-m2p1", "sub-evs-u2", "EVS Module 2 (Part 1): Terrestrial Ecosystems — Forest, Grassland & Desert", "02_Module_2_Ecosystems_Verbatim.md", "official_slide"),
+    ("evs-m2p2", "sub-evs-u2", "EVS Module 2 (Part 2): Aquatic Ecosystems — Rivers, Wetlands, Mangroves & Reefs", "02b_Module_2_Part2_Aquatic_Ecosystems_Generated.md", "generated_companion"),
+    ("evs-m3", "sub-evs-u3", "EVS Module 3: Natural Resources — Land, Deforestation, Water & Energy", "05_Module_3_Natural_Resources_Generated.md", "generated_companion"),
+    ("evs-m4p1", "sub-evs-u4", "EVS Module 4 (Part 1): Biological Diversity, Zones & Hotspots", "03_Module_4_Part1_Biological_Diversity_Verbatim.md", "official_slide"),
+    ("evs-m4p2", "sub-evs-u4", "EVS Module 4 (Part 2): India as a Mega-Biodiversity Nation", "04_Module_4_Part2_Mega_Biodiversity_India_Verbatim.md", "official_slide"),
+    ("evs-m4p3", "sub-evs-u4", "EVS Module 4 (Part 3): Threats, Conservation & Biodiversity Values", "06_Module_4_Part3_Threats_Conservation_and_Services_Generated.md", "generated_companion"),
 ]
 for nid, uid, title, fname, stype in evs_files:
     fpath = os.path.join(EVS_DIR, fname)
-    body = read_text(fpath) if os.path.exists(fpath) else ""
+    raw_body = read_text(fpath) if os.path.exists(fpath) else ""
+    body = transform_evs_note(f"note-{nid}", raw_body, title)
     notes.append({
         "id": f"note-{nid}",
         "subjectId": "sub-evs",
@@ -960,6 +962,11 @@ initial_attendance_logs = [
 assert len(mcq_banks) == 50, f"Expected exactly 50 mock banks, got {len(mcq_banks)}"
 assert len(mcq_questions) >= 1000, f"Expected >= 1000 unique questions, got {len(mcq_questions)}"
 assert len(notes) == 34, f"Expected 34 study notes (28 core + 6 C/Math deep dives), got {len(notes)}"
+for n in notes:
+    if n["subjectId"] == "sub-evs":
+        assert not re.search(r"^#{1,4}\s*Slide\s+\d+\b", n["markdownBody"], flags=re.MULTILINE | re.IGNORECASE), (
+            f"Raw Slide header still present in {n['id']}"
+        )
 for b in mcq_banks:
     if re.search(r"\bCET\b", f"{b['title']} {b['description']}"):
         raise ValueError(f"Forbidden CET label in bank {b['id']}")
@@ -970,7 +977,7 @@ for s in subjects:
     assert s["id"] in note_subjects, f"Missing built-in study notes for subject {s['id']} ({s['shortName']})"
 
 pack = {
-    "packVersion": "1.3.0-sem1",
+    "packVersion": "1.4.0-sem1",
     "degreeTrack": "BCA_SCIENCE_3YR",
     "semester": {
         "id": SEM_ID,
@@ -979,7 +986,7 @@ pack = {
         "academicYear": "2026-27",
         "title": "FY BCA (Science) — Semester I",
         "isActive": True,
-        "packVersion": "1.3.0-sem1",
+        "packVersion": "1.4.0-sem1",
         "updatedAt": NOW,
         "deviceId": DEV,
         "deletedAt": None,

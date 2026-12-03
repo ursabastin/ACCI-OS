@@ -245,6 +245,7 @@ interface Props {
   subjectLabel: string;
   markdownBody: string;
   photos: Attachment[];
+  initialPaperMode?: 'cream' | 'sepia';
   onClose: () => void;
   onCapturePhoto: () => void;
 }
@@ -254,12 +255,13 @@ export function MarkdownReader({
   subjectLabel,
   markdownBody,
   photos,
+  initialPaperMode = 'cream',
   onClose,
   onCapturePhoto,
 }: Props) {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<MdBlock>>(null);
-  const [paperMode, setPaperMode] = useState<'cream' | 'sepia'>('cream');
+  const [paperMode, setPaperMode] = useState<'cream' | 'sepia'>(initialPaperMode);
   const [fontSize, setFontSize] = useState(15.5);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [zoomIdx, setZoomIdx] = useState<number | null>(null);

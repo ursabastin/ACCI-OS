@@ -40,8 +40,51 @@ export function stripUndefined<T>(value: T): T {
   return value;
 }
 
+export interface CloudUserProfile {
+  uid: string;
+  email: string;
+  displayName: string;
+  batch: 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6';
+  platform: 'windows' | 'android' | 'ios' | 'web';
+  createdAt: number;
+  updatedAt: number;
+}
+
+const VALID_BATCHES = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'] as const;
+
+export function normalizeBatch(raw: unknown): CloudUserProfile['batch'] {
+  return VALID_BATCHES.includes(raw as CloudUserProfile['batch'])
+    ? (raw as CloudUserProfile['batch'])
+    : 'B1';
+}
+
+/**
+ * Loads the signed-in student's canonical cloud profile from `users/{uid}/profile/main`.
+ * Guarantees consistent displayName & Practical Batch (B1-B6) across Windows and Android.
+ */
+export async function loadUserProfile(
+  firestore: Firestore,
+  uid: string,
+): Promise<CloudUserProfile | null> {
+  const ref = doc(firestore, 'users', uid, 'profile', 'main');
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return null;
+  const d = snap.data();
+  const now = Date.now();
+  return {
+    uid,
+    email: String(d.email ?? ''),
+    displayName: String(d.displayName ?? '').trim() || 'Student',
+    batch: normalizeBatch(d.batch),
+    platform: (d.platform as CloudUserProfile['platform']) ?? 'web',
+    createdAt: Number(d.createdAt ?? now),
+    updatedAt: Number(d.updatedAt ?? now),
+  };
+}
+
 /**
  * Persists the signed-in student's profile under `users/{uid}/profile/main`.
+ * Strictly adheres to the published firestore.rules `isValidProfile` allowed fields.
  */
 export async function saveUserProfile(
   firestore: Firestore,
@@ -52,23 +95,21 @@ export async function saveUserProfile(
     batch: string;
     platform: 'windows' | 'android' | 'ios' | 'web';
   },
-): Promise<void> {
+): Promise<CloudUserProfile> {
   const now = Date.now();
   const ref = doc(firestore, 'users', uid, 'profile', 'main');
   const existing = await getDoc(ref);
-  await setDoc(
-    ref,
-    stripUndefined({
-      uid,
-      email: profile.email,
-      displayName: profile.displayName.trim() || profile.email.split('@')[0] || 'Student',
-      batch: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'].includes(profile.batch) ? profile.batch : 'B1',
-      platform: profile.platform,
-      createdAt: existing.exists() ? (existing.data().createdAt ?? now) : now,
-      updatedAt: now,
-    }),
-    { merge: true },
-  );
+  const record: CloudUserProfile = {
+    uid,
+    email: profile.email,
+    displayName: profile.displayName.trim() || profile.email.split('@')[0] || 'Student',
+    batch: normalizeBatch(profile.batch),
+    platform: profile.platform,
+    createdAt: existing.exists() ? Number(existing.data().createdAt ?? now) : now,
+    updatedAt: now,
+  };
+  await setDoc(ref, stripUndefined(record), { merge: true });
+  return record;
 }
 
 /**

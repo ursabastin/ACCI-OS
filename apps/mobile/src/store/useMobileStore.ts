@@ -26,6 +26,7 @@ import {
 } from '@bca/core';
 import sem1PackRaw from '@bca/core/seeds/sem1_fy.json';
 import {
+  fetchMobileUserProfile,
   formatMobileAuthError,
   getMobileFirestore,
   isMobileCloudReady,
@@ -34,15 +35,24 @@ import {
   mobileSignOut,
   mobileSignUp,
   subscribeMobileAuth,
+  updateMobileUserProfile,
 } from '../services/firebaseAuth';
 
 const DB_KEY = 'bca_mobile_snapshot_v1';
 const META_KEY = 'bca_mobile_meta_v2';
 const MEDIA_DIR = `${FileSystem.documentDirectory ?? ''}bca_media/`;
 
+export type MobileAvatarTone = 'moss' | 'clay' | 'ochre' | 'slate';
+
 export interface MobileSyncMeta {
   deviceId: string;
   selectedBatch: string;
+  division: string;
+  rollNo: string;
+  targetSgpa: number;
+  avatarTone: MobileAvatarTone;
+  defaultPaperMode: 'cream' | 'sepia';
+  showLaunchSplash: boolean;
   lastPulledSeq: number;
   lastSyncAt: number | null;
   lastLog: string;
@@ -51,6 +61,12 @@ export interface MobileSyncMeta {
 const DEFAULT_META: MobileSyncMeta = {
   deviceId: `${Platform.OS}-${generateUuidV7().slice(0, 8)}`,
   selectedBatch: 'B1',
+  division: 'Div A',
+  rollNo: '',
+  targetSgpa: 9.0,
+  avatarTone: 'moss',
+  defaultPaperMode: 'cream',
+  showLaunchSplash: true,
   lastPulledSeq: 0,
   lastSyncAt: null,
   lastLog: 'Saved locally on device (offline-ready)',
@@ -89,17 +105,44 @@ export function useMobileStore() {
   const [isOnline, setIsOnline] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [authUser, setAuthUser] = useState<CloudAuthUser | null>(null);
+  const cloudReady = isMobileCloudReady();
+  const [authReady, setAuthReady] = useState<boolean>(!cloudReady);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const cloudReady = isMobileCloudReady();
+  const [profileSaving, setProfileSaving] = useState(false);
   const syncingRef = useRef(false);
 
-  // Subscribe to Firebase Auth session
+  const hydrateCloudProfile = useCallback(async (uid: string) => {
+    try {
+      const profile = await fetchMobileUserProfile(uid);
+      if (!profile) return;
+      setMeta((p) =>
+        p.selectedBatch === profile.batch
+          ? p
+          : { ...p, selectedBatch: profile.batch },
+      );
+      if (profile.displayName) {
+        setAuthUser((prev) =>
+          prev && prev.uid === uid && prev.displayName !== profile.displayName
+            ? { ...prev, displayName: profile.displayName }
+            : prev,
+        );
+      }
+    } catch {
+      // Offline — keep cached local batch cleanly
+    }
+  }, []);
+
+  // Subscribe to Firebase Auth session & hydrate Firestore profile (fixes B1/B2 drift)
   useEffect(() => {
     return subscribeMobileAuth((u) => {
       setAuthUser(u);
+      setAuthReady(true);
+      if (u) {
+        void hydrateCloudProfile(u.uid);
+      }
     });
-  }, []);
+  }, [hydrateCloudProfile]);
 
   // Hydrate offline storage on startup & auto-upgrade bundled Semester Pack safely
   useEffect(() => {
@@ -115,7 +158,18 @@ export function useMobileStore() {
           const cachedVer = parsed.semesters.find((s) => s.id === bundled.semester.id)?.packVersion;
           setDb(cachedVer !== bundled.packVersion ? importSemesterPack(parsed, bundled) : parsed);
         }
-        if (rawMeta) setMeta(JSON.parse(rawMeta) as MobileSyncMeta);
+        if (rawMeta) {
+          const parsedMeta = JSON.parse(rawMeta) as Partial<MobileSyncMeta>;
+          setMeta((prev) => ({
+            ...DEFAULT_META,
+            ...parsedMeta,
+            // Preserve cloud-hydrated batch if auth already resolved before AsyncStorage
+            selectedBatch:
+              prev.selectedBatch !== DEFAULT_META.selectedBatch
+                ? prev.selectedBatch
+                : parsedMeta.selectedBatch || DEFAULT_META.selectedBatch,
+          }));
+        }
       } finally {
         setLoaded(true);
       }
@@ -177,6 +231,7 @@ export function useMobileStore() {
     syncingRef.current = true;
     setIsSyncing(true);
     try {
+      await hydrateCloudProfile(authUser.uid);
       const transport = new FirestoreCloudTransport(firestore, authUser.uid, meta.deviceId);
       const { nextSnapshot, summary } = await runDualSyncCycle(
         db,
@@ -199,7 +254,7 @@ export function useMobileStore() {
       syncingRef.current = false;
       setIsSyncing(false);
     }
-  }, [authUser, cloudReady, db, meta.deviceId, meta.lastPulledSeq]);
+  }, [authUser, cloudReady, db, hydrateCloudProfile, meta.deviceId, meta.lastPulledSeq]);
 
   // Auto-sync when connectivity transitions from Offline -> Online
   useEffect(() => {
@@ -228,20 +283,24 @@ export function useMobileStore() {
     });
   }, [authUser?.uid, cloudReady, isOnline]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    setAuthBusy(true);
-    setAuthError(null);
-    try {
-      const user = await mobileSignIn(email, password);
-      setAuthUser(user);
-      return true;
-    } catch (e) {
-      setAuthError(formatMobileAuthError(e));
-      return false;
-    } finally {
-      setAuthBusy(false);
-    }
-  }, []);
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      setAuthBusy(true);
+      setAuthError(null);
+      try {
+        const user = await mobileSignIn(email, password);
+        setAuthUser(user);
+        await hydrateCloudProfile(user.uid);
+        return true;
+      } catch (e) {
+        setAuthError(formatMobileAuthError(e));
+        return false;
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [hydrateCloudProfile],
+  );
 
   const signUp = useCallback(
     async (email: string, password: string, displayName: string, batch: string) => {
@@ -533,6 +592,51 @@ export function useMobileStore() {
     setMeta((p) => ({ ...p, ...patch }));
   }, []);
 
+  const updateStudentProfile = useCallback(
+    async (patch: {
+      displayName?: string;
+      batch?: string;
+      division?: string;
+      rollNo?: string;
+      targetSgpa?: number;
+      avatarTone?: MobileAvatarTone;
+      defaultPaperMode?: 'cream' | 'sepia';
+      showLaunchSplash?: boolean;
+    }) => {
+      setProfileSaving(true);
+      try {
+        setMeta((p) => ({
+          ...p,
+          selectedBatch: patch.batch ?? p.selectedBatch,
+          division: patch.division ?? p.division,
+          rollNo: patch.rollNo ?? p.rollNo,
+          targetSgpa: patch.targetSgpa ?? p.targetSgpa,
+          avatarTone: patch.avatarTone ?? p.avatarTone,
+          defaultPaperMode: patch.defaultPaperMode ?? p.defaultPaperMode,
+          showLaunchSplash: patch.showLaunchSplash ?? p.showLaunchSplash,
+        }));
+        if (authUser && (patch.displayName !== undefined || patch.batch !== undefined)) {
+          const updated = await updateMobileUserProfile(authUser, {
+            displayName: patch.displayName ?? authUser.displayName,
+            batch: patch.batch ?? meta.selectedBatch,
+          });
+          if (updated) {
+            setAuthUser((prev) =>
+              prev ? { ...prev, displayName: updated.displayName } : prev,
+            );
+            setMeta((p) => ({ ...p, selectedBatch: updated.batch }));
+          }
+        }
+        return true;
+      } catch {
+        return false;
+      } finally {
+        setProfileSaving(false);
+      }
+    },
+    [authUser, meta.selectedBatch],
+  );
+
   return {
     db,
     meta,
@@ -540,8 +644,10 @@ export function useMobileStore() {
     isSyncing,
     pendingCounts,
     authUser,
+    authReady,
     authBusy,
     authError,
+    profileSaving,
     cloudReady,
     signIn,
     signUp,
@@ -549,6 +655,7 @@ export function useMobileStore() {
     signOut,
     syncNow,
     updateMeta,
+    updateStudentProfile,
     captureOfflinePhoto,
     cycleTopicStatus,
     updateLab,
