@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  computeAttendanceStats,
+  computePtAttendanceStats,
   computeSemesterSgpa,
   type AppDatabaseSnapshot,
   type AttendanceStatus,
@@ -27,6 +27,7 @@ interface Props {
   pendingPhotos: number;
   onRefreshSync: () => void;
   onLogAttendance: (subjectId: string, slotType: 'lecture' | 'practical' | 'pt', status: AttendanceStatus) => void;
+  onUndoPtAttendance: () => void;
   onIncrementIks: (delta: number) => void;
   onCapturePhoto: () => void;
   onNavigate: (tab: 'syllabus' | 'cet' | 'labs' | 'notes', sub?: string) => void;
@@ -43,6 +44,7 @@ export function HomeScreen({
   pendingPhotos,
   onRefreshSync,
   onLogAttendance,
+  onUndoPtAttendance,
   onIncrementIks,
   onCapturePhoto,
   onNavigate,
@@ -68,12 +70,11 @@ export function HomeScreen({
   ).length;
 
   const ptLogs = db.attendanceLogs.filter(
-    (l) => l.subjectId === 'sub-pt' && l.status !== 'cancelled' && l.status !== 'holiday',
+    (l) => !l.deletedAt && l.subjectId === 'sub-pt' && l.status !== 'cancelled' && l.status !== 'holiday',
   );
-  const ptAtt = computeAttendanceStats(
+  const ptStats = computePtAttendanceStats(
     ptLogs.filter((l) => l.status === 'present').length,
-    ptLogs.length,
-    75,
+    ptLogs.filter((l) => l.status === 'absent').length,
   );
 
   const iks = db.portalTrackers[0];
@@ -170,22 +171,31 @@ export function HomeScreen({
 
         <View style={styles.kpiTile}>
           <View style={styles.kpiTop}>
-            <Text style={sharedStyles.eyebrow}>Wed P.T.</Text>
-            <View style={[styles.iconBox, { backgroundColor: COLORS.clayBg }]}>
-              <Ionicons name="fitness-outline" size={15} color={COLORS.clay} />
+            <Text style={sharedStyles.eyebrow}>P.E. (Base 15)</Text>
+            <View style={[styles.iconBox, { backgroundColor: ptStats.baselineMet ? COLORS.mossBg : COLORS.clayBg }]}>
+              <Ionicons
+                name="fitness-outline"
+                size={15}
+                color={ptStats.baselineMet ? COLORS.moss : COLORS.clay}
+              />
             </View>
           </View>
           <Text style={sharedStyles.metricLg}>
-            {ptLogs.length ? `${ptAtt.pct}%` : '75% Req.'}
+            {ptStats.attended} / {ptStats.totalBase}
           </Text>
-          <ProgressBar pct={ptLogs.length ? ptAtt.pct : 0} color={COLORS.clay} />
+          <ProgressBar
+            pct={ptStats.progressToBaselinePct}
+            color={ptStats.baselineMet ? COLORS.moss : COLORS.clay}
+          />
           <Text style={styles.kpiSub} numberOfLines={1}>
-            Track Suit & P.T. Book
+            {ptStats.baselineMet
+              ? `Min ${ptStats.minBaseline} qualified!`
+              : `Min ${ptStats.minBaseline} • ${ptStats.remainingToBaseline} more needed`}
           </Text>
         </View>
       </View>
 
-      {/* Wednesday Physical Education Card */}
+      {/* Wednesday Physical Education Card (Base 15 / Baseline 10) */}
       <SurfaceCard style={styles.ptCard}>
         <View style={styles.ptHeader}>
           <View style={[styles.ptIconBox]}>
@@ -193,18 +203,28 @@ export function HomeScreen({
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.rowInline}>
-              <Text style={styles.ptTitle}>Wednesday Physical Ed (P.T.)</Text>
-              <StatusBadge label="75% Rule" tone="clay" />
+              <Text style={styles.ptTitle}>Physical Ed (P.E.) — Sem I</Text>
+              <StatusBadge
+                label={ptStats.baselineMet ? 'Qualified' : `Min ${ptStats.minBaseline}/${ptStats.totalBase}`}
+                tone={ptStats.baselineMet ? 'moss' : 'clay'}
+              />
             </View>
             <Text style={styles.ptBody}>
-              Compulsory every Wednesday • Track Suit, Sports Shoes & P.T. Project Book.
+              {ptStats.baselineMet
+                ? `${ptStats.attended}/${ptStats.totalBase} completed — qualifying baseline of ${ptStats.minBaseline} reached!`
+                : `${ptStats.attended}/${ptStats.totalBase} completed • Need ${ptStats.remainingToBaseline} more to hit ${ptStats.minBaseline} baseline (max ${ptStats.absencesLeft} misses left).`}
             </Text>
           </View>
         </View>
+        <ProgressBar
+          pct={ptStats.progressOfBasePct}
+          color={ptStats.baselineMet ? COLORS.moss : COLORS.clay}
+        />
         <View style={styles.twoColBtns}>
           <PrimaryButton
-            label="Present Wed P.T."
+            label="+1 Present"
             variant="moss"
+            disabled={ptStats.loggedTotal >= ptStats.totalBase}
             icon={<Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />}
             onPress={() => {
               hapticSuccess();
@@ -215,10 +235,22 @@ export function HomeScreen({
           <PrimaryButton
             label="Missed"
             variant="outline"
+            disabled={ptStats.loggedTotal >= ptStats.totalBase}
             icon={<Ionicons name="close-circle-outline" size={16} color={COLORS.brick} />}
             onPress={() => {
               hapticLight();
               onLogAttendance('sub-pt', 'pt', 'absent');
+            }}
+            style={{ flex: 0.65 }}
+          />
+          <PrimaryButton
+            label="Undo"
+            variant="outline"
+            disabled={ptStats.loggedTotal === 0}
+            icon={<Ionicons name="arrow-undo-outline" size={15} color={COLORS.inkSecondary} />}
+            onPress={() => {
+              hapticLight();
+              onUndoPtAttendance();
             }}
             style={{ flex: 0.55 }}
           />

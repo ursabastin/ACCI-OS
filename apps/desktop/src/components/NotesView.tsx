@@ -1,9 +1,18 @@
 import { useMemo, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Camera, FileText, List, Plus, Search, X } from 'lucide-react';
-import type { AppDatabaseSnapshot, Note } from '@bca/core';
-import { StatusBadge, SurfaceCard } from './ui/Primitives';
+import { Camera, FileText, Images, List, Plus, Search, X } from 'lucide-react';
+import {
+  VISUAL_MANIFEST,
+  getVisualById,
+  parseVisualUri,
+  type AppDatabaseSnapshot,
+  type Note,
+  type VisualAssetMeta,
+} from '@bca/core';
+import { SegmentedControl, StatusBadge, SurfaceCard } from './ui/Primitives';
+import { VisualFigureCard, VisualZoomLightbox } from './VisualFigureCard';
+import { VisualAtlasPanel } from './VisualAtlasDrawer';
 
 interface Props {
   db: AppDatabaseSnapshot;
@@ -12,6 +21,7 @@ interface Props {
 }
 
 export function NotesView({ db, onUpsertNote, onAttachPhoto }: Props) {
+  const [libraryMode, setLibraryMode] = useState<'notes' | 'atlas'>('notes');
   const [subFilter, setSubFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>(db.notes[0]?.id ?? '');
@@ -20,6 +30,7 @@ export function NotesView({ db, onUpsertNote, onAttachPhoto }: Props) {
   const [paperMode, setPaperMode] = useState<'cream' | 'sepia'>('cream');
   const [fontScale, setFontScale] = useState<number>(15);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [zoomVisualIdx, setZoomVisualIdx] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -54,6 +65,29 @@ export function NotesView({ db, onUpsertNote, onAttachPhoto }: Props) {
       .slice(0, 120);
   }, [activeNote]);
 
+  // Extract all visual:// IDs embedded in the active note for Prev/Next Lightbox browsing
+  const noteVisuals = useMemo(() => {
+    if (!activeNote) return [] as VisualAssetMeta[];
+    const matches = activeNote.markdownBody.matchAll(/!\[[^\]]*\]\((visual:\/\/[^)\s]+)\)/g);
+    const seen = new Set<string>();
+    const out: VisualAssetMeta[] = [];
+    for (const m of matches) {
+      const id = parseVisualUri(m[1]);
+      if (!id || seen.has(id)) continue;
+      const meta = getVisualById(id);
+      if (meta) {
+        seen.add(id);
+        out.push(meta);
+      }
+    }
+    return out;
+  }, [activeNote]);
+
+  const openNoteVisual = (visual: VisualAssetMeta) => {
+    const idx = noteVisuals.findIndex((v) => v.id === visual.id);
+    setZoomVisualIdx(idx >= 0 ? idx : 0);
+  };
+
   const createNote = () => {
     const sid = subFilter === 'ALL' ? 'sub-c' : subFilter;
     const id = onUpsertNote({
@@ -67,7 +101,31 @@ export function NotesView({ db, onUpsertNote, onAttachPhoto }: Props) {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl
+          value={libraryMode}
+          onChange={setLibraryMode}
+          options={[
+            { value: 'notes', label: `Study Notes (${db.notes.length})` },
+            { value: 'atlas', label: `Visual Atlas (${VISUAL_MANIFEST.length})` },
+          ]}
+        />
+        {libraryMode === 'notes' && noteVisuals.length > 0 && !editMode && (
+          <button
+            type="button"
+            onClick={() => setZoomVisualIdx(0)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CDE0D2] bg-[#EBF2ED] px-3 py-1.5 text-xs font-semibold text-[#223D2B] hover:bg-[#DCEAE0]"
+          >
+            <Images className="h-3.5 w-3.5" /> {noteVisuals.length} Visuals in this Note
+          </button>
+        )}
+      </div>
+
+      {libraryMode === 'atlas' ? (
+        <VisualAtlasPanel subjects={db.subjects} initialSubjectId={subFilter} />
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
       {/* Left Pane (4 cols): Notes Directory */}
       <SurfaceCard padded={false} className="overflow-hidden lg:col-span-4">
         <div className="space-y-2.5 border-b border-[#EFECE4] bg-[#FAF8F4] p-3.5">
@@ -298,7 +356,34 @@ export function NotesView({ db, onUpsertNote, onAttachPhoto }: Props) {
                 style={{ fontSize: `${fontScale}px`, lineHeight: 1.75 }}
               >
                 <div className="mx-auto max-w-[68ch]">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    urlTransform={(url) =>
+                      url.startsWith('visual://') ? url : defaultUrlTransform(url)
+                    }
+                    components={{
+                      img: ({ src, alt }) => {
+                        const visualId = parseVisualUri(src);
+                        if (visualId) {
+                          return (
+                            <VisualFigureCard
+                              visualId={visualId}
+                              altOverride={alt}
+                              paperMode={paperMode}
+                              onOpenZoom={openNoteVisual}
+                            />
+                          );
+                        }
+                        return (
+                          <img
+                            src={src}
+                            alt={alt ?? ''}
+                            className="my-4 max-w-full rounded-xl border border-[#E6E1D6]"
+                          />
+                        );
+                      },
+                    }}
+                  >
                     {activeNote.markdownBody.replace(/<!--[\s\S]*?-->/g, '')}
                   </ReactMarkdown>
                 </div>
@@ -327,6 +412,17 @@ export function NotesView({ db, onUpsertNote, onAttachPhoto }: Props) {
             <img src={lightboxSrc} alt="Attachment" className="max-h-[82vh] rounded-xl object-contain" />
           </div>
         </div>
+      )}
+        </div>
+      )}
+
+      {zoomVisualIdx !== null && noteVisuals.length > 0 && (
+        <VisualZoomLightbox
+          visuals={noteVisuals}
+          activeIndex={zoomVisualIdx}
+          onChangeIndex={setZoomVisualIdx}
+          onClose={() => setZoomVisualIdx(null)}
+        />
       )}
     </div>
   );

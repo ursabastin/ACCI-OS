@@ -9,6 +9,7 @@ import { SyllabusScreen } from './src/screens/SyllabusScreen';
 import { CetArenaScreen } from './src/screens/CetArenaScreen';
 import { LabsScreen } from './src/screens/LabsScreen';
 import { NotesSyncScreen } from './src/screens/NotesSyncScreen';
+import { LaunchSplash } from './src/components/LaunchSplash';
 import { COLORS, RADIUS, TABULAR_NUMS } from './src/theme/tokens';
 import { hapticLight } from './src/utils/haptics';
 
@@ -63,7 +64,7 @@ function AppShell() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.brandTitle} numberOfLines={1}>
-              BCA Studio
+              ACCI OS
             </Text>
             <View style={styles.statusRow}>
               <View
@@ -108,6 +109,7 @@ function AppShell() {
             pendingPhotos={store.pendingCounts.pendingPhotos}
             onRefreshSync={() => void store.syncNow()}
             onLogAttendance={store.logAttendance}
+            onUndoPtAttendance={store.undoLastPtAttendance}
             onIncrementIks={store.incrementIks}
             onCapturePhoto={() => {
               const firstNoteId = store.db.notes[0]?.id ?? 'note-general';
@@ -196,6 +198,9 @@ function AppShell() {
           );
         })}
       </View>
+
+      {/* Rich Animated ACCI OS Launch Splash Overlay */}
+      <LaunchSplash />
     </View>
   );
 }

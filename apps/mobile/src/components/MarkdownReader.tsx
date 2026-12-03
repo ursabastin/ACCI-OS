@@ -12,7 +12,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import type { Attachment } from '@bca/core';
+import {
+  getVisualById,
+  parseVisualUri,
+  type Attachment,
+  type VisualAssetMeta,
+} from '@bca/core';
+import { MobileVisualCard, VisualZoomModal } from './VisualZoomModal';
 import { COLORS, RADIUS, TABULAR_NUMS } from '../theme/tokens';
 import { hapticLight } from '../utils/haptics';
 
@@ -26,6 +32,7 @@ type MdBlock =
   | { kind: 'quote'; text: string; key: string }
   | { kind: 'code'; lang: string; code: string; key: string }
   | { kind: 'table'; headers: string[]; rows: string[][]; key: string }
+  | { kind: 'visual'; visualId: string; alt: string; key: string }
   | { kind: 'hr'; key: string };
 
 function parseMarkdownBlocks(raw: string): MdBlock[] {
@@ -58,6 +65,17 @@ function parseMarkdownBlocks(raw: string): MdBlock[] {
       if (i < lines.length) i += 1; // skip closing fence
       blocks.push({ kind: 'code', lang, code: codeLines.join('\n'), key: nextKey() });
       continue;
+    }
+
+    // Standalone visual:// image figure block
+    const imgMatch = line.match(/^!\[([^\]]*)\]\((visual:\/\/[^)\s]+)\)$/);
+    if (imgMatch) {
+      const vid = parseVisualUri(imgMatch[2]);
+      if (vid) {
+        blocks.push({ kind: 'visual', visualId: vid, alt: imgMatch[1].trim(), key: nextKey() });
+        i += 1;
+        continue;
+      }
     }
 
     // Horizontal rule
@@ -158,6 +176,7 @@ function parseMarkdownBlocks(raw: string): MdBlock[] {
         next.startsWith('#') ||
         next.startsWith('```') ||
         next.startsWith('>') ||
+        /^!\[[^\]]*\]\(visual:\/\//.test(next) ||
         /^[-*•]\s+/.test(next) ||
         /^\d+[.)]\s+/.test(next) ||
         /^([-*_]){3,}$/.test(next) ||
@@ -243,8 +262,29 @@ export function MarkdownReader({
   const [paperMode, setPaperMode] = useState<'cream' | 'sepia'>('cream');
   const [fontSize, setFontSize] = useState(15.5);
   const [outlineOpen, setOutlineOpen] = useState(false);
+  const [zoomIdx, setZoomIdx] = useState<number | null>(null);
 
   const blocks = useMemo(() => parseMarkdownBlocks(markdownBody), [markdownBody]);
+
+  const noteVisuals = useMemo(() => {
+    const seen = new Set<string>();
+    const list: VisualAssetMeta[] = [];
+    for (const b of blocks) {
+      if (b.kind === 'visual' && !seen.has(b.visualId)) {
+        const meta = getVisualById(b.visualId);
+        if (meta) {
+          seen.add(b.visualId);
+          list.push(meta);
+        }
+      }
+    }
+    return list;
+  }, [blocks]);
+
+  const openVisualZoom = (v: VisualAssetMeta) => {
+    const idx = noteVisuals.findIndex((item) => item.id === v.id);
+    setZoomIdx(idx >= 0 ? idx : 0);
+  };
 
   const headings = useMemo(
     () =>
@@ -568,6 +608,14 @@ export function MarkdownReader({
                   </View>
                 </ScrollView>
               );
+            case 'visual':
+              return (
+                <MobileVisualCard
+                  visualId={item.visualId}
+                  paperMode={paperMode}
+                  onPressZoom={openVisualZoom}
+                />
+              );
             case 'hr':
               return <View style={[styles.hr, { backgroundColor: theme.border }]} />;
           }
@@ -621,6 +669,13 @@ export function MarkdownReader({
           </View>
         </View>
       </Modal>
+
+      <VisualZoomModal
+        visuals={noteVisuals}
+        activeIndex={zoomIdx}
+        onChangeIndex={setZoomIdx}
+        onClose={() => setZoomIdx(null)}
+      />
     </View>
   );
 }

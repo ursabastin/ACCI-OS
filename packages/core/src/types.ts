@@ -109,6 +109,21 @@ export interface VivaQA {
   a: string;
 }
 
+export interface VisualAssetMeta {
+  id: string;
+  subjectId: string;
+  unitId?: string | null;
+  figCode: string;
+  title: string;
+  caption: string;
+  sourceType: 'diagram' | 'wikimedia' | 'editorial';
+  license: string;
+  attribution?: string;
+  width: number;
+  height: number;
+  tags: string[];
+}
+
 export interface LabAssignment extends SyncableRecord {
   subjectId: string;
   assignmentNo: number;
@@ -120,6 +135,7 @@ export interface LabAssignment extends SyncableRecord {
   halfGroup: 'first_half' | 'second_half';
   vivaQa: VivaQA[];
   codeOrNotes: string;
+  visualIds?: string[];
 }
 
 export interface Assessment extends SyncableRecord {
@@ -206,6 +222,7 @@ export interface McqQuestion extends SyncableRecord {
   topicId?: string | null;
   questionText: string;
   codeSnippet?: string | null;
+  visualId?: string | null;
   optionA: string;
   optionB: string;
   optionC: string;
@@ -286,6 +303,7 @@ export interface SemesterPack {
   assessments: Omit<Assessment, 'userId' | 'serverSeq' | 'dirty'>[];
   notes: Omit<Note, 'userId' | 'serverSeq' | 'dirty'>[];
   timetableSlots: Omit<TimetableSlot, 'userId' | 'serverSeq' | 'dirty'>[];
+  initialAttendanceLogs?: Omit<AttendanceLog, 'userId' | 'serverSeq' | 'dirty'>[];
   portalTrackers: Omit<PortalTracker, 'userId' | 'serverSeq' | 'dirty'>[];
   mcqBanks: Omit<McqBank, 'userId' | 'serverSeq' | 'dirty'>[];
   mcqQuestions: Omit<McqQuestion, 'userId' | 'serverSeq' | 'dirty'>[];

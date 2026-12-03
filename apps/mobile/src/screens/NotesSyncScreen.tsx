@@ -10,11 +10,14 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  VISUAL_MANIFEST,
   computeSemesterSgpa,
+  searchVisuals,
   type AppDatabaseSnapshot,
   type CloudAuthUser,
   type GradingSlab,
   type Note,
+  type VisualAssetMeta,
 } from '@bca/core';
 import type { MobileSyncMeta } from '../store/useMobileStore';
 import {
@@ -26,6 +29,7 @@ import {
   sharedStyles,
 } from '../components/Primitives';
 import { MarkdownReader } from '../components/MarkdownReader';
+import { MobileVisualCard, VisualZoomModal } from '../components/VisualZoomModal';
 import { COLORS, RADIUS, TABULAR_NUMS } from '../theme/tokens';
 import { hapticLight, hapticSuccess } from '../utils/haptics';
 
@@ -74,9 +78,11 @@ export function NotesSyncScreen({
   onSignOut,
   onSyncNow,
 }: Props) {
-  const [subTab, setSubTab] = useState<'notes' | 'marks' | 'sync'>(initialSubTab);
+  const [subTab, setSubTab] = useState<'notes' | 'atlas' | 'marks' | 'sync'>(initialSubTab);
   const [subjectFilter, setSubjectFilter] = useState<string>('ALL');
   const [noteSearch, setNoteSearch] = useState('');
+  const [atlasSearch, setAtlasSearch] = useState('');
+  const [atlasZoomIdx, setAtlasZoomIdx] = useState<number | null>(null);
   const [activeNote, setActiveNote] = useState<Note | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerSubId, setComposerSubId] = useState('sub-c');
@@ -111,6 +117,11 @@ export function NotesSyncScreen({
         (!q || n.title.toLowerCase().includes(q) || n.markdownBody.toLowerCase().includes(q)),
     );
   }, [activeNotes, subjectFilter, noteSearch]);
+
+  const filteredVisuals = useMemo<VisualAssetMeta[]>(
+    () => searchVisuals(atlasSearch, subjectFilter),
+    [atlasSearch, subjectFilter],
+  );
 
   const sgpaReport = useMemo(
     () => computeSemesterSgpa(db.subjects, db.assessments, db.labAssignments, slab),
@@ -147,12 +158,91 @@ export function NotesSyncScreen({
             setSubTab(v);
           }}
           options={[
-            { value: 'notes', label: 'Notes & Slides' },
-            { value: 'marks', label: 'Marks & SGPA' },
+            { value: 'notes', label: 'Notes' },
+            { value: 'atlas', label: `Visuals (${VISUAL_MANIFEST.length})` },
+            { value: 'marks', label: 'Marks' },
             { value: 'sync', label: 'Account' },
           ]}
         />
       </View>
+
+      {/* SUB-TAB 1B: VISUAL ATLAS BROWSER (ALL 8 SUBJECTS) */}
+      {subTab === 'atlas' && (
+        <View style={styles.root}>
+          <View style={styles.railWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.railContent}
+            >
+              <Pressable
+                onPress={() => {
+                  hapticLight();
+                  setSubjectFilter('ALL');
+                }}
+                style={[styles.subChip, subjectFilter === 'ALL' && styles.subChipActive]}
+              >
+                <Text
+                  style={[styles.subChipText, subjectFilter === 'ALL' && styles.subChipTextActive]}
+                >
+                  All ({VISUAL_MANIFEST.length})
+                </Text>
+              </Pressable>
+              {db.subjects.map((sub) => {
+                const count = VISUAL_MANIFEST.filter((v) => v.subjectId === sub.id).length;
+                if (count === 0) return null;
+                const active = subjectFilter === sub.id;
+                return (
+                  <Pressable
+                    key={sub.id}
+                    onPress={() => {
+                      hapticLight();
+                      setSubjectFilter(sub.id);
+                    }}
+                    style={[styles.subChip, active && styles.subChipActive]}
+                  >
+                    <Text style={[styles.subChipText, active && styles.subChipTextActive]}>
+                      {sub.shortName} ({count})
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          <ScrollView
+            style={styles.root}
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.searchBox}>
+              <Ionicons name="search-outline" size={16} color={COLORS.inkMuted} />
+              <TextInput
+                value={atlasSearch}
+                onChangeText={setAtlasSearch}
+                placeholder="Search K-Map, Dijkstra, Recursion, Banyan..."
+                placeholderTextColor={COLORS.inkSubtle}
+                style={styles.searchInput}
+              />
+            </View>
+            {filteredVisuals.map((v, idx) => (
+              <MobileVisualCard
+                key={v.id}
+                visualId={v.id}
+                compact
+                onPressZoom={() => setAtlasZoomIdx(idx)}
+              />
+            ))}
+          </ScrollView>
+
+          <VisualZoomModal
+            visuals={filteredVisuals}
+            activeIndex={atlasZoomIdx}
+            onChangeIndex={setAtlasZoomIdx}
+            onClose={() => setAtlasZoomIdx(null)}
+          />
+        </View>
+      )}
 
       {/* SUB-TAB 1: ALL 8 SUBJECTS NOTES & 302 EVS SLIDES */}
       {subTab === 'notes' && (

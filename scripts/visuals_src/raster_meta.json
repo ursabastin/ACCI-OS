@@ -1,0 +1,362 @@
+[
+  {
+    "id": "eng-engine-trouble-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.1",
+    "title": "Engine Trouble — Malgudi Road Engine & Temple Elephant",
+    "caption": "R. K. Narayan's comic dilemma: winning a massive steam road-roller in a Malgudi fairground lottery and hiring a temple elephant to move it.",
+    "sourceType": "editorial",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Editorial Plate",
+    "width": 1120,
+    "height": 625,
+    "tags": [
+      "english",
+      "prose",
+      "engine trouble",
+      "rk narayan",
+      "malgudi"
+    ]
+  },
+  {
+    "id": "eng-red-red-rose-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.1",
+    "title": "A Red, Red Rose — Robert Burns (1794)",
+    "caption": "Romantic imagery of a newly sprung June rose beside the Scottish coast — symbolizing enduring devotion even till all the seas gang dry.",
+    "sourceType": "editorial",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Editorial Plate",
+    "width": 1120,
+    "height": 625,
+    "tags": [
+      "english",
+      "poetry",
+      "robert burns",
+      "red red rose",
+      "romanticism"
+    ]
+  },
+  {
+    "id": "evs-sundarbans-mangrove",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.4",
+    "title": "Sundarbans Tidal Mangrove Ecosystem",
+    "caption": "Estuarine wetland ecosystem with breathing pneumatophores and arched prop roots buffering coastal cyclones and nurturing marine life.",
+    "sourceType": "editorial",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Naturalist Plate",
+    "width": 1120,
+    "height": 625,
+    "tags": [
+      "evs",
+      "ecosystem",
+      "mangrove",
+      "sundarbans",
+      "aquatic"
+    ]
+  },
+  {
+    "id": "eng-gift-of-magi-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.2",
+    "title": "The Gift of the Magi — Heirloom Watch & Sacrifice",
+    "caption": "O. Henry's classic dramatic irony: Jim sells his heirloom gold pocket watch for Della's combs while she sells her hair for his fob chain.",
+    "sourceType": "wikimedia",
+    "license": "Public domain",
+    "attribution": "Edward Burne-Jones • Wikimedia Commons",
+    "width": 987,
+    "height": 680,
+    "tags": [
+      "english",
+      "prose",
+      "o henry",
+      "gift of the magi",
+      "irony"
+    ]
+  },
+  {
+    "id": "eng-banyan-tree-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.2",
+    "title": "The Felling of The Banyan Tree — Ancient Aerial Roots",
+    "caption": "Dilip Chitre's ecological & personal elegy: a sacred centuries-old Indian banyan with sweeping aerial roots felled before moving to concrete Mumbai.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Rahul O R • Wikimedia Commons",
+    "width": 1018,
+    "height": 680,
+    "tags": [
+      "english",
+      "poetry",
+      "dilip chitre",
+      "banyan tree",
+      "urbanization"
+    ]
+  },
+  {
+    "id": "iks-nalanda-heritage",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u1",
+    "figCode": "IKS-1.3",
+    "title": "Nalanda Mahavihara — Ancient Indian Residential University",
+    "caption": "UNESCO World Heritage red-brick monastic university in Bihar (5th–12th century CE), center of the Guru-Shishya Parampara and global scholarship.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Sumitsurai • Wikimedia Commons",
+    "width": 1049,
+    "height": 680,
+    "tags": [
+      "iks",
+      "nalanda",
+      "university",
+      "heritage",
+      "gurukula"
+    ]
+  },
+  {
+    "id": "iks-jantar-mantar",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.2",
+    "title": "Jantar Mantar, Jaipur — Samrat Yantra Sundial",
+    "caption": "Monumental stone astronomical observatory measuring local solar time to ~2-second precision, continuing India's Siddhantic astronomy heritage.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Jakub Hałun • Wikimedia Commons",
+    "width": 1023,
+    "height": 680,
+    "tags": [
+      "iks",
+      "astronomy",
+      "jantar mantar",
+      "jaipur",
+      "science"
+    ]
+  },
+  {
+    "id": "iks-iron-pillar-delhi",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.5",
+    "title": "Iron Pillar of Delhi — Ancient Rust-Resistant Metallurgy",
+    "caption": "7.2-meter forge-welded wrought iron pillar (4th–5th c. CE) protected by a high-phosphorus passive misawite film that resists corrosion for 1,600+ years.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Hridya08 • Wikimedia Commons",
+    "width": 1020,
+    "height": 680,
+    "tags": [
+      "iks",
+      "metallurgy",
+      "iron pillar",
+      "delhi",
+      "science"
+    ]
+  },
+  {
+    "id": "iks-rani-ki-vav-stepwell",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.4",
+    "title": "Rani ki Vav — Ancient Indian Stepwell Water Architecture",
+    "caption": "Subterranean multi-storey stepwell in Patan, Gujarat demonstrating sustainable monsoon water harvesting, thermal cooling, and sculptural engineering.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Snehrashmi • Wikimedia Commons",
+    "width": 1020,
+    "height": 680,
+    "tags": [
+      "iks",
+      "architecture",
+      "stepwell",
+      "rani ki vav",
+      "water"
+    ]
+  },
+  {
+    "id": "iks-indus-urban-grid",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.6",
+    "title": "Indus–Sarasvati Urban Planning & Hydraulic Engineering",
+    "caption": "Baked-brick grid streets, waterproof reservoirs, and covered drainage systems from Bronze Age Indian urban civilization.",
+    "sourceType": "wikimedia",
+    "license": "CC BY 4.0",
+    "attribution": "Wikimedia Commons",
+    "width": 1120,
+    "height": 670,
+    "tags": [
+      "iks",
+      "urban planning",
+      "indus valley",
+      "architecture"
+    ]
+  },
+  {
+    "id": "iks-indian-textiles-loom",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.7",
+    "title": "Traditional Indian Handloom & Natural-Dye Textiles",
+    "caption": "Centuries-old mastery of cotton muslin, Banarasi/Kanchipuram silk brocades, indigo vat dyeing, and mordant block printing.",
+    "sourceType": "wikimedia",
+    "license": "CC BY 2.0",
+    "attribution": "McKay Savage • Wikimedia Commons",
+    "width": 907,
+    "height": 680,
+    "tags": [
+      "iks",
+      "textiles",
+      "handloom",
+      "weaving",
+      "dyeing"
+    ]
+  },
+  {
+    "id": "evs-western-ghats-hotspot",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.2",
+    "title": "Western Ghats — Global Biodiversity Hotspot (Maharashtra–Kerala)",
+    "caption": "One of the world's 8 hottest biodiversity hotspots along the Sahyadri escarpment, harboring high amphibian, plant, and mammal endemism.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Every-leaf-that-trembles • Wikimedia Commons",
+    "width": 700,
+    "height": 482,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "hotspot",
+      "western ghats",
+      "sahyadri"
+    ]
+  },
+  {
+    "id": "evs-himalaya-alpine",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.3",
+    "title": "Himalayan Biodiversity Hotspot — Alpine & Sub-Alpine Zones",
+    "caption": "Steep altitudinal zonation from subtropical foothills to alpine meadows supporting snow leopards, Himalayan monals, and medicinal flora.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Guptaele • Wikimedia Commons",
+    "width": 907,
+    "height": 680,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "himalaya",
+      "hotspot",
+      "alpine"
+    ]
+  },
+  {
+    "id": "evs-indian-coral-reef",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.5",
+    "title": "Marine Coral Reef Ecosystem (Andaman, Lakshadweep & Gulf of Mannar)",
+    "caption": "High-productivity marine ecosystem known as the 'rainforest of the sea', vulnerable to ocean warming and coral bleaching.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Harvinder Chandigarh • Wikimedia Commons",
+    "width": 1120,
+    "height": 630,
+    "tags": [
+      "evs",
+      "aquatic",
+      "marine",
+      "coral reef",
+      "biodiversity"
+    ]
+  },
+  {
+    "id": "evs-thar-desert",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.3",
+    "title": "Thar Desert Ecosystem — Xerophytic Adaptations",
+    "caption": "Arid northwestern biogeographic zone characterized by low rainfall (<250 mm/yr), spiny xerophytes (Cactus, Khejri), and nocturnal fauna.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 2.0",
+    "attribution": "Ashwin Kumar • Wikimedia Commons",
+    "width": 1026,
+    "height": 680,
+    "tags": [
+      "evs",
+      "ecosystem",
+      "desert",
+      "thar",
+      "xerophyte"
+    ]
+  },
+  {
+    "id": "evs-kaziranga-megadiversity",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.4",
+    "title": "Kaziranga National Park — In-Situ Conservation & Mega-Biodiversity",
+    "caption": "Flagship Indian in-situ conservation success protecting the Greater One-Horned Rhinoceros across Brahmaputra alluvial grasslands.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Tisha Mukherjee • Wikimedia Commons",
+    "width": 1020,
+    "height": 680,
+    "tags": [
+      "evs",
+      "conservation",
+      "in-situ",
+      "kaziranga",
+      "megadiversity"
+    ]
+  },
+  {
+    "id": "elec-dip-ic-breadboard",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.6",
+    "title": "74xx Series TTL DIP IC Hardware Reference",
+    "caption": "Physical 14-pin Dual In-line Package (DIP) TTL chip used in FY BCA Digital Electronics labs — count Pin 1 counter-clockwise from the notch.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Raimond Spekking • Wikimedia Commons",
+    "width": 1120,
+    "height": 630,
+    "tags": [
+      "electronics",
+      "ic",
+      "7400",
+      "dip",
+      "lab",
+      "hardware"
+    ]
+  },
+  {
+    "id": "elec-7seg-display-real",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.6",
+    "title": "Physical 7-Segment LED Display (Lab #7 Reference)",
+    "caption": "Common-anode / common-cathode 7-segment display driven by BCD-to-7-segment decoder IC 7447 to show decimal digits 0–9.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Fil22plm • Wikimedia Commons",
+    "width": 1083,
+    "height": 680,
+    "tags": [
+      "electronics",
+      "7-segment",
+      "ic 7447",
+      "lab",
+      "display"
+    ]
+  }
+]

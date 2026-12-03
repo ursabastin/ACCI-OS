@@ -1,6 +1,6 @@
 {
   "name": "@bca/desktop",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Offline-first dual-sync FY BCA (Science) Academic Command Center for Windows",
   "author": "BCA Student",
   "private": true,
@@ -17,7 +17,7 @@
     "electronVersion": "35.7.5",
     "npmRebuild": false,
     "appId": "in.garware.bcatracker",
-    "productName": "BCA Command Center",
+    "productName": "ACCI OS",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -46,7 +46,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "BCA Command Center"
+      "shortcutName": "ACCI OS"
     }
   },
   "dependencies": {},

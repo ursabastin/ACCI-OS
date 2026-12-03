@@ -7,7 +7,7 @@ function createWindow() {
     height: 860,
     minWidth: 1024,
     minHeight: 680,
-    title: 'BCA Studio — FY Semester I',
+    title: 'ACCI OS — FY BCA Semester I',
     backgroundColor: '#F6F4EF',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     webPreferences: {

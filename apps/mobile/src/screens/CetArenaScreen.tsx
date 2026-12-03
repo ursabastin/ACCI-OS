@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
@@ -22,6 +22,7 @@ import {
   type McqBank,
   type McqOptionKey,
   type McqQuestion,
+  type VisualAssetMeta,
 } from '@bca/core';
 import {
   PrimaryButton,
@@ -30,6 +31,7 @@ import {
   SurfaceCard,
   sharedStyles,
 } from '../components/Primitives';
+import { MobileVisualCard, VisualZoomModal } from '../components/VisualZoomModal';
 import { COLORS, RADIUS, TABULAR_NUMS } from '../theme/tokens';
 import { hapticError, hapticLight, hapticSuccess } from '../utils/haptics';
 
@@ -60,8 +62,14 @@ export function CetArenaScreen({
   const [mode, setMode] = useState<'sprint' | 'exam' | 'saved'>(initialMode);
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
   const [sprintIdx, setSprintIdx] = useState(0);
-  const [sprintChoice, setSprintChoice] = useState<McqOptionKey | null>(null);
+  const [queueVersion, setQueueVersion] = useState(0);
+  const [lockedAnswer, setLockedAnswer] = useState<{
+    questionId: string;
+    choice: McqOptionKey;
+  } | null>(null);
   const [streak, setStreak] = useState(0);
+  const [zoomVisual, setZoomVisual] = useState<VisualAssetMeta | null>(null);
+  const [showReview, setShowReview] = useState(false);
 
   // 50-Mock Test Library & Active Timed 4-Option Test State
   const [mockFilter, setMockFilter] = useState<string>('all');
@@ -79,6 +87,7 @@ export function CetArenaScreen({
     correct: number;
     wrong: number;
     unanswered: number;
+    responses: McqAttempt['responses'];
   } | null>(null);
 
   useEffect(() => {
@@ -137,15 +146,26 @@ export function CetArenaScreen({
     return map;
   }, [db.mcqAttempts]);
 
-  const feed = useMemo(
+  // Pin Quick Sprint session queue by questionId so answering NEVER re-sorts mid-question!
+  const questionsRef = useRef(db.mcqQuestions);
+  questionsRef.current = db.mcqQuestions;
+  const totalQuestionsCount = db.mcqQuestions.length;
+
+  const sprintQueueIds = useMemo(
     () =>
-      selectAntiReelsFeed(db.mcqQuestions, {
+      selectAntiReelsFeed(questionsRef.current, {
         subjectId: subjectFilter === 'all' ? undefined : subjectFilter,
         onlyBookmarked: mode === 'saved',
-      }),
-    [db.mcqQuestions, subjectFilter, mode],
+      }).map((q) => q.id),
+    [subjectFilter, mode, queueVersion, totalQuestionsCount],
   );
-  const currentQ = feed[sprintIdx % Math.max(1, feed.length)];
+  const activeQId = sprintQueueIds[sprintIdx % Math.max(1, sprintQueueIds.length)];
+  const currentQ = useMemo(
+    () => (activeQId ? db.mcqQuestions.find((q) => q.id === activeQId) : undefined),
+    [activeQId, db.mcqQuestions],
+  );
+  const sprintChoice =
+    currentQ && lockedAnswer?.questionId === currentQ.id ? lockedAnswer.choice : null;
 
   const startMockTest = (bank: McqBank) => {
     hapticLight();
@@ -160,11 +180,12 @@ export function CetArenaScreen({
     setExamIdx(0);
     setSecondsLeft(bank.durationMinutes * 60);
     setLastResult(null);
+    setShowReview(false);
   };
 
   const handleSprintAnswer = (key: McqOptionKey) => {
     if (!currentQ || sprintChoice) return;
-    setSprintChoice(key);
+    setLockedAnswer({ questionId: currentQ.id, choice: key });
     const ok = key === currentQ.correctOption;
     if (ok) {
       hapticSuccess();
@@ -204,6 +225,7 @@ export function CetArenaScreen({
       correct: completedAttempt.correctCount,
       wrong: completedAttempt.wrongCount,
       unanswered: completedAttempt.totalQuestions - completedAttempt.attemptedCount,
+      responses: completedAttempt.responses,
     });
     setActiveExam(null);
     setActiveBank(null);
@@ -220,8 +242,9 @@ export function CetArenaScreen({
             onChange={(v) => {
               hapticLight();
               setMode(v);
-              setSprintChoice(null);
+              setLockedAnswer(null);
               setSprintIdx(0);
+              setQueueVersion((q) => q + 1);
             }}
             options={[
               { value: 'sprint', label: 'Sprint' },
@@ -249,7 +272,7 @@ export function CetArenaScreen({
               onPress={() => {
                 setSubjectFilter('all');
                 setSprintIdx(0);
-                setSprintChoice(null);
+                setLockedAnswer(null);
               }}
               style={[styles.filterChip, subjectFilter === 'all' && styles.filterChipActive]}
             >
@@ -268,7 +291,7 @@ export function CetArenaScreen({
                 onPress={() => {
                   setSubjectFilter(s.id);
                   setSprintIdx(0);
-                  setSprintChoice(null);
+                  setLockedAnswer(null);
                 }}
                 style={[styles.filterChip, subjectFilter === s.id && styles.filterChipActive]}
               >
@@ -302,7 +325,7 @@ export function CetArenaScreen({
                   />
                   <StatusBadge label={currentQ.difficulty} tone="neutral" />
                   <Text style={styles.counterText}>
-                    {(sprintIdx % feed.length) + 1} / {feed.length}
+                    {(sprintIdx % Math.max(1, sprintQueueIds.length)) + 1} / {sprintQueueIds.length}
                   </Text>
                 </View>
                 <Pressable
@@ -326,6 +349,14 @@ export function CetArenaScreen({
                 <View style={styles.codeBox}>
                   <Text style={styles.codeText}>{currentQ.codeSnippet}</Text>
                 </View>
+              ) : null}
+
+              {currentQ.visualId ? (
+                <MobileVisualCard
+                  visualId={currentQ.visualId}
+                  compact
+                  onPressZoom={(v) => setZoomVisual(v)}
+                />
               ) : null}
 
               <View style={styles.optionsList}>
@@ -385,7 +416,7 @@ export function CetArenaScreen({
                     icon={<Ionicons name="arrow-forward" size={16} color="#FFFFFF" />}
                     onPress={() => {
                       hapticLight();
-                      setSprintChoice(null);
+                      setLockedAnswer(null);
                       setSprintIdx((i) => i + 1);
                     }}
                     style={{ marginTop: 10 }}
@@ -452,6 +483,46 @@ export function CetArenaScreen({
                       Correct: {lastResult.correct} • Wrong: {lastResult.wrong} • Unanswered:{' '}
                       {lastResult.unanswered}
                     </Text>
+                    <PrimaryButton
+                      label={showReview ? 'Hide Answer Key' : `Review ${lastResult.responses.length} Answers`}
+                      variant="outline"
+                      onPress={() => {
+                        hapticLight();
+                        setShowReview((v) => !v);
+                      }}
+                      style={{ marginTop: 8, minHeight: 38, paddingVertical: 6 }}
+                    />
+                    {showReview && (
+                      <View style={{ marginTop: 10, gap: 8 }}>
+                        {lastResult.responses.map((r, i) => {
+                          const q = db.mcqQuestions.find((item) => item.id === r.questionId);
+                          if (!q) return null;
+                          return (
+                            <View
+                              key={r.questionId}
+                              style={{
+                                borderWidth: 1,
+                                borderColor: COLORS.border,
+                                borderRadius: RADIUS.md,
+                                padding: 10,
+                                backgroundColor: COLORS.subtleSurface,
+                                gap: 4,
+                              }}
+                            >
+                              <Text style={{ fontSize: 11, fontWeight: '700', color: r.isCorrect ? COLORS.moss : COLORS.brick }}>
+                                Q{i + 1} • {!r.selectedOption ? `Skipped (Key: ${q.correctOption})` : r.isCorrect ? `Correct (${r.selectedOption})` : `Chose ${r.selectedOption} • Key: ${q.correctOption}`}
+                              </Text>
+                              <Text style={{ fontSize: 12.5, fontWeight: '600', color: COLORS.ink }}>
+                                {q.questionText}
+                              </Text>
+                              <Text style={{ fontSize: 11.5, color: COLORS.inkSecondary, lineHeight: 16 }}>
+                                {q.explanation}
+                              </Text>
+                            </View>
+                          );
+                        })}
+                      </View>
+                    )}
                   </SurfaceCard>
                 )}
 
@@ -551,6 +622,14 @@ export function CetArenaScreen({
               <View style={styles.codeBox}>
                 <Text style={styles.codeText}>{examQuestion.codeSnippet}</Text>
               </View>
+            ) : null}
+
+            {examQuestion.visualId ? (
+              <MobileVisualCard
+                visualId={examQuestion.visualId}
+                compact
+                onPressZoom={(v) => setZoomVisual(v)}
+              />
             ) : null}
 
             <View style={styles.optionsList}>
@@ -684,6 +763,13 @@ export function CetArenaScreen({
           </View>
         </View>
       </Modal>
+
+      <VisualZoomModal
+        visuals={zoomVisual ? [zoomVisual] : []}
+        activeIndex={zoomVisual ? 0 : null}
+        onChangeIndex={() => {}}
+        onClose={() => setZoomVisual(null)}
+      />
     </View>
   );
 }

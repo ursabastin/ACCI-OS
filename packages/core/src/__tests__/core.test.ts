@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import sem1Pack from '../seeds/sem1_fy.json';
 import {
+  VISUAL_MANIFEST,
   buildCetAnalytics,
   computeAttendanceStats,
+  computePtAttendanceStats,
   computeSemesterSgpa,
   computeWorkbookScaledScore,
   createCetAttempt,
   createEmptySnapshot,
   getQuestionsForBank,
+  getVisualById,
   importSemesterPack,
+  parseVisualUri,
   runDualSyncCycle,
   selectAntiReelsFeed,
   submitCetAttempt,
@@ -95,7 +99,11 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
     expect(snap1.labAssignments.length).toBe(35); // 10 C + 8 Web + 8 Elec + 9 Math
     expect(snap1.mcqBanks.length).toBe(50); // 50 Semester I 4-option mock tests
     expect(snap1.mcqQuestions.length).toBe(1040); // 1,040 unique syllabus-verified MCQs
-    expect(snap1.notes.length).toBe(28); // All 8 subjects covered
+    expect(snap1.notes.length).toBe(34); // 28 core notes + 6 C/Math deep-dive notes
+    expect(snap1.attendanceLogs.filter((l) => l.subjectId === 'sub-pt').length).toBe(5);
+    expect(VISUAL_MANIFEST.length).toBeGreaterThanOrEqual(110);
+    expect(parseVisualUri('visual://c-1d-array-memory')).toBe('c-1d-array-memory');
+    expect(getVisualById('c-1d-array-memory')?.subjectId).toBe('sub-c');
     for (const s of snap1.subjects) {
       expect(snap1.notes.some((n) => n.subjectId === s.id)).toBe(true);
     }
@@ -106,9 +114,10 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
     expect(snap2.subjects.length).toBe(8);
     expect(snap2.labAssignments.length).toBe(35);
     expect(snap2.mcqBanks.length).toBe(50);
-    expect(snap2.notes.length).toBe(28);
+    expect(snap2.notes.length).toBe(34);
+    expect(snap2.attendanceLogs.filter((l) => l.subjectId === 'sub-pt').length).toBe(5);
 
-    // Non-destructive v1.0.0 -> v1.1.0 upgrade preserves user progress while adding new notes & 50 mocks
+    // Non-destructive v1.0.0 -> v1.3.0 upgrade preserves user progress while adding new notes, visuals & 50 mocks
     const legacySnap: AppDatabaseSnapshot = {
       ...snap1,
       semesters: [{ ...snap1.semesters[0], packVersion: '1.0.0-sem1' }],
@@ -120,8 +129,8 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
       ),
     };
     const upgraded = importSemesterPack(legacySnap, pack);
-    expect(upgraded.semesters[0].packVersion).toBe('1.1.0-sem1');
-    expect(upgraded.notes.length).toBe(28);
+    expect(upgraded.semesters[0].packVersion).toBe('1.3.0-sem1');
+    expect(upgraded.notes.length).toBe(34);
     expect(upgraded.mcqBanks.length).toBe(50);
     expect(upgraded.mcqBanks.some((b) => b.id === 'bank-sem1-cet-100')).toBe(false);
     expect(upgraded.assessments.find((a) => a.id === 'sub-c-see')?.scoredMarks).toBe(24);
@@ -150,11 +159,29 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
       .map((l) => ({ ...l, marksScored: l.halfGroup === 'first_half' ? 2.5 : 4.5 }));
     expect(computeWorkbookScaledScore(cLabs, 10).scaled).toBe(7);
 
-    // 75% Attendance check (including Wednesday PT)
-    const ptStats = computeAttendanceStats(6, 8, 75);
-    expect(ptStats.pct).toBe(75);
-    expect(ptStats.isSafe).toBe(true);
+    // 75% Attendance check (lectures & practicals)
+    const lecStats = computeAttendanceStats(6, 8, 75);
+    expect(lecStats.pct).toBe(75);
+    expect(lecStats.isSafe).toBe(true);
     expect(computeAttendanceStats(5, 8, 75).neededToReachMin).toBe(4);
+
+    // Semester I Physical Education (P.E.) 15-session base / 10-session qualifying baseline check
+    const peAt5 = computePtAttendanceStats(5, 0);
+    expect(peAt5.totalBase).toBe(15);
+    expect(peAt5.minBaseline).toBe(10);
+    expect(peAt5.remainingToBaseline).toBe(5);
+    expect(peAt5.remainingSessions).toBe(10);
+    expect(peAt5.absencesLeft).toBe(5);
+    expect(peAt5.baselineMet).toBe(false);
+    expect(peAt5.isAtRisk).toBe(false);
+
+    const peAt10 = computePtAttendanceStats(10, 2);
+    expect(peAt10.baselineMet).toBe(true);
+    expect(peAt10.remainingToBaseline).toBe(0);
+
+    const peAtRisk = computePtAttendanceStats(4, 6);
+    expect(peAtRisk.isAtRisk).toBe(true);
+    expect(peAtRisk.absencesLeft).toBe(0);
   });
 
   it('runs timed 4-option mock tests (unit & 100-mark grand) with palette states, scoring & spaced repetition', () => {

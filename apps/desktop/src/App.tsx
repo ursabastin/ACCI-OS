@@ -21,6 +21,7 @@ import { MarksSgpaView } from './components/MarksSgpaView';
 import { SchedulePtView } from './components/SchedulePtView';
 import { SyncCenterView } from './components/SyncCenterView';
 import { CommandPalette } from './components/ui/CommandPalette';
+import { LaunchSplash } from './components/LaunchSplash';
 
 const NAV_GROUPS = [
   {
@@ -73,19 +74,20 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen bg-[#F6F4EF] text-[#1C1917]">
+      <LaunchSplash />
       {/* Fixed 248px Warm Parchment Studio Sidebar */}
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-[#E6E1D6] bg-[#EFECE4] px-3.5 py-5 md:flex">
         <div className="mb-6 flex items-center gap-3 px-2">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-1.5">
             <img
               src="./brand-logo.png"
-              alt="BCA Studio Logo"
+              alt="ACCI OS Logo"
               className="h-full w-full object-contain"
             />
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-sm font-bold tracking-tight text-[#1C1917]">
-              BCA Studio
+              ACCI OS
             </h1>
             <p className="truncate text-[11px] text-[#78716C]">Garware • FY Sem I</p>
           </div>
@@ -245,6 +247,7 @@ export default function App() {
               selectedBatch={store.meta.selectedBatch}
               onChangeBatch={(b) => store.updateMeta({ selectedBatch: b })}
               onLogAttendance={store.logAttendance}
+              onUndoPtAttendance={store.undoLastPtAttendance}
             />
           )}
           {tab === 'sync' && (

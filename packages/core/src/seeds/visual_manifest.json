@@ -1,0 +1,2378 @@
+[
+  {
+    "id": "c-unit1-map",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u1",
+    "figCode": "C-1.1",
+    "title": "Unit 1 Concept Map: Problem Solving to C Expressions",
+    "caption": "Conceptual progression from problem analysis and algorithms to flowcharts, C program structure, and operator evaluation.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit1",
+      "concept-map",
+      "problem-solving",
+      "algorithms",
+      "flowcharts",
+      "operators"
+    ]
+  },
+  {
+    "id": "c-compilation-pipeline",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u1",
+    "figCode": "C-1.2",
+    "title": "C Compilation Pipeline: From .c Source to Executable",
+    "caption": "Detailed four-stage C compilation flow showing preprocessor, compiler, assembler, and linker outputs, GCC flags, and where errors are detected.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "compilation",
+      "gcc",
+      "preprocessor",
+      "linker",
+      "assembler",
+      "errors"
+    ]
+  },
+  {
+    "id": "c-flowchart-symbols",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u1",
+    "figCode": "C-1.3",
+    "title": "Standard ANSI Flowchart Symbols & C Equivalents",
+    "caption": "Reference grid of the six standard ANSI flowchart symbols—Terminal, Input/Output, Process, Decision, Connectors, and Predefined Process—with C mappings.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "flowchart",
+      "ansi",
+      "symbols",
+      "algorithm",
+      "design"
+    ]
+  },
+  {
+    "id": "c-program-structure",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u1",
+    "figCode": "C-1.4",
+    "title": "Annotated Structure of a Standard C Program",
+    "caption": "Line-by-line anatomy of a complete C program highlighting preprocessor directives, prototypes, main(), declarations, formatted I/O, and return status.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "structure",
+      "main",
+      "include",
+      "define",
+      "scanf",
+      "printf"
+    ]
+  },
+  {
+    "id": "c-datatypes-ruler",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u1",
+    "figCode": "C-1.5",
+    "title": "C Fundamental Data Types: Byte-Size Ruler & Ranges",
+    "caption": "Visual byte-size comparison of char, short, int, float, and double with format specifiers (%c, %hd, %d, %f, %lf) and signed/unsigned ranges.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "datatypes",
+      "sizeof",
+      "format-specifiers",
+      "int",
+      "float",
+      "double",
+      "char"
+    ]
+  },
+  {
+    "id": "c-operator-precedence",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u1",
+    "figCode": "C-1.6",
+    "title": "C Operator Precedence & Associativity Ladder",
+    "caption": "Ten-level C operator precedence table highlighting Right-to-Left associativity tiers (Unary, Ternary, Assignment) and a step-by-step evaluation trace.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "operators",
+      "precedence",
+      "associativity",
+      "expressions",
+      "unary",
+      "ternary"
+    ]
+  },
+  {
+    "id": "c-unit2-map",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u2",
+    "figCode": "C-2.1",
+    "title": "Unit 2 Control Structures Architecture",
+    "caption": "Complete taxonomy of C control flow statements split into Selection (Branching), Iteration (Looping), and Unconditional Jumps.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit2",
+      "control-flow",
+      "branching",
+      "loops",
+      "jumps"
+    ]
+  },
+  {
+    "id": "c-ifelse-switch-flow",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u2",
+    "figCode": "C-2.2",
+    "title": "Decision Flow: if/else-if Cascade vs switch-case Dispatch",
+    "caption": "Side-by-side control flow comparison of if/else-if/else sequential diamonds and switch-case constant dispatch including break and fall-through behavior.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "if-else",
+      "switch-case",
+      "branching",
+      "break",
+      "fall-through"
+    ]
+  },
+  {
+    "id": "c-loops-comparison",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u2",
+    "figCode": "C-2.3",
+    "title": "Entry-Controlled (for, while) vs Exit-Controlled (do-while)",
+    "caption": "Three-column flowchart comparison of for, while, and do-while loops highlighting condition placement, minimum iteration counts (0 vs 1), and ideal use cases.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "loops",
+      "for",
+      "while",
+      "do-while",
+      "entry-controlled",
+      "exit-controlled"
+    ]
+  },
+  {
+    "id": "c-nested-loop-matrix",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u2",
+    "figCode": "C-2.4",
+    "title": "Nested Loop Trace: Outer (i) x Inner (j) Star Triangle",
+    "caption": "Step-by-step coordinate matrix tracing nested for(i) and for(j) loops for a right-triangle star pattern with total O(N^2) iteration count.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "nested-loops",
+      "patterns",
+      "matrix",
+      "trace",
+      "for-loop"
+    ]
+  },
+  {
+    "id": "c-break-continue-flow",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u2",
+    "figCode": "C-2.5",
+    "title": "Jump Control Targets: break vs continue Inside a Loop",
+    "caption": "Side-by-side flowcharts showing exact jump destinations for break (exits entire loop) versus continue (skips body remainder and jumps to update/condition).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "break",
+      "continue",
+      "jumps",
+      "loops",
+      "control-flow"
+    ]
+  },
+  {
+    "id": "c-unit3-map",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u3",
+    "figCode": "C-3.1",
+    "title": "Unit 3 Functions, Recursion & Storage Architecture",
+    "caption": "Unit 3 conceptual map uniting function prototypes, call-by-value/reference, recursion, storage classes, and C process RAM segments.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit3",
+      "functions",
+      "recursion",
+      "storage-classes",
+      "call-stack"
+    ]
+  },
+  {
+    "id": "c-call-stack-frames",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u3",
+    "figCode": "C-3.2",
+    "title": "RAM Call Stack Frames: Push, Execute & Pop Lifecycle",
+    "caption": "Runtime visualization of C stack frames during main() calling add(5,7), illustrating local storage, return addresses, Stack Pointer movement, and LIFO cleanup.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "call-stack",
+      "stack-frame",
+      "functions",
+      "memory",
+      "stack-pointer",
+      "lifo"
+    ]
+  },
+  {
+    "id": "c-recursion-tree",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u3",
+    "figCode": "C-3.3",
+    "title": "Recursion Visualized: Linear Unwinding vs Call Tree",
+    "caption": "Dual visualization of linear recursion via fact(4) stack push/unwind and tree recursion via fib(4) showing base cases and exponential O(2^n) recomputation.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "recursion",
+      "factorial",
+      "fibonacci",
+      "call-tree",
+      "base-case"
+    ]
+  },
+  {
+    "id": "c-storage-classes",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u3",
+    "figCode": "C-3.4",
+    "title": "C Storage Classes: 4-Quadrant Comparison Matrix",
+    "caption": "Four-quadrant matrix comparing auto, static, extern, and register storage classes by memory location, default value, visibility scope, and lifetime.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "storage-classes",
+      "auto",
+      "static",
+      "extern",
+      "register",
+      "scope",
+      "lifetime"
+    ]
+  },
+  {
+    "id": "c-unit4-map",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u4",
+    "figCode": "C-4.1",
+    "title": "Unit 4 Arrays & Algorithms Architecture",
+    "caption": "Unit 4 architecture diagram linking 1D contiguous arrays, 2D row-major matrices, pointer decay in function calls, and linear search / bubble sort algorithms.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit4",
+      "arrays",
+      "matrices",
+      "searching",
+      "sorting",
+      "memory"
+    ]
+  },
+  {
+    "id": "c-1d-array-memory",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u4",
+    "figCode": "C-4.2",
+    "title": "1D Array Contiguous RAM Layout & Address Formula",
+    "caption": "Contiguous memory map of int a[5] showing 4-byte hex addresses 0x1000..0x1010, zero-based indices, and the O(1) offset formula Base + i * sizeof(int).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "1d-array",
+      "memory",
+      "hex-address",
+      "contiguous",
+      "indexing"
+    ]
+  },
+  {
+    "id": "c-2d-array-row-major",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u4",
+    "figCode": "C-4.3",
+    "title": "2D Array Row-Major Mapping into Linear RAM",
+    "caption": "Mapping of a 3x3 logical C matrix into flat physical RAM in Row-Major order with worked address calculation for m[1][2] at 0x2014.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "2d-array",
+      "row-major",
+      "matrix",
+      "memory-layout",
+      "formula"
+    ]
+  },
+  {
+    "id": "c-linear-search-trace",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u4",
+    "figCode": "C-4.4",
+    "title": "Linear Search Step-by-Step Trace & Complexity",
+    "caption": "Four-step Linear Search trace locating key 42 at index 3, paired with Best O(1), Average O(n), and Worst O(n) complexity breakdowns.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "linear-search",
+      "searching",
+      "algorithm-trace",
+      "complexity",
+      "arrays"
+    ]
+  },
+  {
+    "id": "c-bubble-sort-passes",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u4",
+    "figCode": "C-4.5",
+    "title": "Bubble Sort Pass-by-Pass Trace & Complexity",
+    "caption": "Visual trace of Bubble Sort Pass 1 and Pass 2 on [5,1,4,2,8], showing adjacent swaps, locked sorted suffix, early-exit optimization, and O(n^2) comparison count.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "bubble-sort",
+      "sorting",
+      "swaps",
+      "complexity",
+      "arrays"
+    ]
+  },
+  {
+    "id": "c-array-function-decay",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u4",
+    "figCode": "C-4.6",
+    "title": "Array-to-Pointer Decay vs Scalar Call-by-Value",
+    "caption": "Memory comparison illustrating how passing an array decays to its base pointer (0x1000) allowing in-place mutation, contrasted with scalar call-by-value copying.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "array-decay",
+      "functions",
+      "call-by-value",
+      "pointers",
+      "memory"
+    ]
+  },
+  {
+    "id": "c-struct-vs-union-bridge",
+    "subjectId": "sub-c",
+    "unitId": "sub-c-u4",
+    "figCode": "C-4.7",
+    "title": "Sem-II Bridge: struct (Sequential) vs union (Shared RAM)",
+    "caption": "Forward-looking Sem-II bridge diagram contrasting struct sequential memory allocation (sum of fields plus padding) with union overlapping shared memory (max member size).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "struct",
+      "union",
+      "memory-layout",
+      "sizeof",
+      "sem2-bridge"
+    ]
+  },
+  {
+    "id": "web-html5-semantic-layout",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u1",
+    "figCode": "WEB-1.1",
+    "title": "HTML5 Semantic Layout vs Legacy <div> Soup",
+    "caption": "Visual comparison of HTML5 semantic landmark elements (<header>, <nav>, <main>, <section>, <article>, <aside>, <footer>) against legacy non-semantic <div> soup.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "html5",
+      "semantic-html",
+      "layout",
+      "accessibility",
+      "seo"
+    ]
+  },
+  {
+    "id": "web-html-table-anatomy",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u1",
+    "figCode": "WEB-1.2",
+    "title": "HTML Table Anatomy (colspan, rowspan, Spacing)",
+    "caption": "Structural blueprint of an HTML table illustrating <thead>, <tbody>, <tfoot>, colspan='2', rowspan='2', inner cellpadding, and outer cellspacing.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "html-tables",
+      "colspan",
+      "rowspan",
+      "cellpadding",
+      "cellspacing"
+    ]
+  },
+  {
+    "id": "web-iframe-nesting",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u1",
+    "figCode": "WEB-1.3",
+    "title": "HTML <iframe> Nesting & Link Targeting",
+    "caption": "Architecture of a parent HTML document hosting an embedded <iframe name='frameA'> navigated via <a target='frameA'> links, plus target attribute reference.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "iframe",
+      "target-attribute",
+      "html5",
+      "nested-browsing-context"
+    ]
+  },
+  {
+    "id": "web-html5-forms-controls",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u2",
+    "figCode": "WEB-2.1",
+    "title": "HTML5 Form Controls & Validation Attributes",
+    "caption": "Interactive-style wireframe of core HTML5 form inputs (text, email, date, range, radio, checkbox, select, submit) paired with native browser validation attributes.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "html5-forms",
+      "input-types",
+      "validation",
+      "accessibility"
+    ]
+  },
+  {
+    "id": "web-http-get-vs-post",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u2",
+    "figCode": "WEB-2.2",
+    "title": "HTTP GET vs POST Packet Comparison",
+    "caption": "Side-by-side HTTP packet inspection of GET /search?q=bca (URL query string, idempotent) versus POST /login (request body payload, state-changing) with comparison matrix.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "http",
+      "get-vs-post",
+      "forms",
+      "request-packet",
+      "web-protocol"
+    ]
+  },
+  {
+    "id": "web-css-box-model",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u3",
+    "figCode": "WEB-3.1",
+    "title": "CSS Box Model & box-sizing Comparison",
+    "caption": "Classic concentric CSS Box Model (Margin, Border, Padding, Content) with side-by-side rendered width calculations for content-box (280px) versus border-box (240px).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "css-box-model",
+      "margin",
+      "padding",
+      "border-box",
+      "content-box"
+    ]
+  },
+  {
+    "id": "web-css-specificity",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u3",
+    "figCode": "WEB-3.2",
+    "title": "CSS Specificity Hierarchy & Showdown",
+    "caption": "Four-tier CSS specificity pyramid (Inline 1000 > #id 100 > .class/:hover 10 > element 1) with worked tuple comparisons and cascade tie-breaker rules.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "css-specificity",
+      "cascade",
+      "selectors",
+      "css3"
+    ]
+  },
+  {
+    "id": "web-css-positioning",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u3",
+    "figCode": "WEB-3.3",
+    "title": "CSS Positioning Modes (static to sticky)",
+    "caption": "Visual comparison of all five CSS position values (static, relative, absolute, fixed, sticky) showing document flow behavior, anchor containers, and scroll pinning.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "css-positioning",
+      "static",
+      "relative",
+      "absolute",
+      "fixed",
+      "sticky"
+    ]
+  },
+  {
+    "id": "web-css-flexbox-animations",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u3",
+    "figCode": "WEB-3.4",
+    "title": "CSS Flexbox Axes & @keyframes Animations",
+    "caption": "Flexbox layout coordinate system (Main Axis justify-content vs Cross Axis align-items) paired with a 0% → 50% → 100% CSS @keyframes animation timeline.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "flexbox",
+      "justify-content",
+      "align-items",
+      "keyframes",
+      "css-animations"
+    ]
+  },
+  {
+    "id": "web-bootstrap-12col-grid",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u3",
+    "figCode": "WEB-3.5",
+    "title": "Bootstrap 12-Column Responsive Grid",
+    "caption": "Visual blueprint of Bootstrap's 12-column responsive grid showing col-12, col-md-6, col-lg-4, and 8+4 asymmetric layouts across sm, md, lg, and xl breakpoints.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "bootstrap",
+      "responsive-grid",
+      "12-column",
+      "breakpoints",
+      "mobile-first"
+    ]
+  },
+  {
+    "id": "web-dom-tree-events",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u4",
+    "figCode": "WEB-4.1",
+    "title": "HTML DOM Tree, Event Bubbling & Validation",
+    "caption": "Visual HTML DOM tree (document → html → body → div → p/button) with upward event bubbling arrows paired with a JavaScript form validation flowchart.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "dom-tree",
+      "event-bubbling",
+      "javascript",
+      "form-validation",
+      "preventDefault"
+    ]
+  },
+  {
+    "id": "web-jquery-pipeline",
+    "subjectId": "sub-web",
+    "unitId": "sub-web-u4",
+    "figCode": "WEB-4.2",
+    "title": "jQuery Syntax, Effects & Method Chaining",
+    "caption": "Visual anatomy of jQuery $(selector).action() syntax, $(document).ready() event binding, built-in hide/fade/slide effects, and single-lookup fluent method chaining.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "jquery",
+      "selectors",
+      "method-chaining",
+      "events",
+      "dom-manipulation"
+    ]
+  },
+  {
+    "id": "elec-number-systems",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u1",
+    "figCode": "ELC-1.1",
+    "title": "Number System Conversion Wheel",
+    "caption": "Radix conversion wheel linking Binary, Octal (3-bit grouping), Hexadecimal (4-bit grouping), and Decimal with a step-by-step conversion of 101101₂ = 55₈ = 45₁₀ = 2D₁₆.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "number-systems",
+      "binary",
+      "octal",
+      "hexadecimal",
+      "decimal",
+      "conversion"
+    ]
+  },
+  {
+    "id": "elec-twos-complement",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u1",
+    "figCode": "ELC-1.2",
+    "title": "1's & 2's Complement Subtraction Pipeline",
+    "caption": "Step-by-step binary subtraction using 2's complement arithmetic (A − B = A + B' + 1), contrasting end-carry discard for positive differences against re-complementation for negative results.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "twos-complement",
+      "ones-complement",
+      "binary-subtraction",
+      "signed-arithmetic"
+    ]
+  },
+  {
+    "id": "elec-binary-gray-converter",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u1",
+    "figCode": "ELC-1.3",
+    "title": "Binary ↔ Gray Code Converter (Lab #2)",
+    "caption": "4-bit Binary-to-Gray and Gray-to-Binary XOR gate converter circuits using IC 7486, demonstrating bit-by-bit XOR rules and Gray code's unit-distance property.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "gray-code",
+      "binary-to-gray",
+      "xor",
+      "ic-7486",
+      "lab-2"
+    ]
+  },
+  {
+    "id": "elec-logic-gates-atlas",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.1",
+    "title": "Logic Gates Atlas (IEEE Symbols)",
+    "caption": "Complete reference atlas of all 7 fundamental, universal, and derived logic gates (AND, OR, NOT, NAND, NOR, XOR, XNOR) with IEEE symbols, Boolean formulas, 74xx IC IDs, and truth outputs.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "logic-gates",
+      "ieee-symbols",
+      "boolean-algebra",
+      "truth-table",
+      "74xx"
+    ]
+  },
+  {
+    "id": "elec-universal-gates",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.2",
+    "title": "Universal Gates (NAND & NOR Realization)",
+    "caption": "Implementation of basic logic gates (NOT, AND, OR) using exclusively NAND gates, alongside the minimum NAND-only and NOR-only gate count reference table.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "universal-gates",
+      "nand",
+      "nor",
+      "functional-completeness",
+      "ic-7400"
+    ]
+  },
+  {
+    "id": "elec-demorgan-bubbles",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.3",
+    "title": "De Morgan's Laws (Visual Bubble-Pushing)",
+    "caption": "Graphical proof of De Morgan's dual theorems using bubble-pushing equivalences (NAND ≡ Bubbled-OR and NOR ≡ Bubbled-AND) verified by side-by-side truth tables.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "demorgans-law",
+      "bubble-pushing",
+      "boolean-algebra",
+      "nand",
+      "nor"
+    ]
+  },
+  {
+    "id": "elec-kmap-2-3-var",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.4",
+    "title": "2-Variable & 3-Variable K-Map Simplification",
+    "caption": "Gray-coded 2-variable and 3-variable Karnaugh Maps illustrating valid power-of-2 Pair/Quad groupings, variable elimination rules, and minimal SOP extraction.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "k-map",
+      "karnaugh-map",
+      "gray-code",
+      "sop",
+      "boolean-minimization"
+    ]
+  },
+  {
+    "id": "elec-kmap-4-var-wrap",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.5",
+    "title": "4-Variable K-Map with Wrap-Around & Don't Cares",
+    "caption": "4-variable Karnaugh Map demonstrating corner wrap-around quad (B'D'), top-bottom wrap quad (B'C), and selective Don't Care (X) inclusion for minimal SOP synthesis.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "k-map",
+      "4-variable",
+      "wrap-around",
+      "dont-care",
+      "sop"
+    ]
+  },
+  {
+    "id": "elec-dip-ic-breadboard",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.6",
+    "title": "74xx Series TTL DIP IC Hardware Reference",
+    "caption": "Physical 14-pin Dual In-line Package (DIP) TTL chip used in FY BCA Digital Electronics labs — count Pin 1 counter-clockwise from the notch.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Raimond Spekking • Wikimedia Commons",
+    "width": 1120,
+    "height": 630,
+    "tags": [
+      "electronics",
+      "ic",
+      "7400",
+      "dip",
+      "lab",
+      "hardware"
+    ]
+  },
+  {
+    "id": "elec-ic-74xx-pinouts",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u2",
+    "figCode": "ELC-2.6",
+    "title": "74xx Series 14-Pin DIP IC Pinout Atlas (Lab #1)",
+    "caption": "Authentic 14-pin Dual In-line Package (DIP) pinout atlas for standard TTL logic gate ICs (7400, 7404, 7408, 7432, 7486) highlighting Pin 14 (+5V VCC) and Pin 7 (GND).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "ic-pinouts",
+      "74xx",
+      "7400",
+      "7404",
+      "7408",
+      "7432",
+      "7486",
+      "lab-1"
+    ]
+  },
+  {
+    "id": "elec-half-full-adder",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.1",
+    "title": "Half Adder & Full Adder (Lab #3)",
+    "caption": "Gate-level Half Adder (XOR + AND) and Full Adder constructed from two Half Adders and an OR gate, complete with truth table and Sum/Carry Boolean equations.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "half-adder",
+      "full-adder",
+      "combinational-logic",
+      "lab-3",
+      "7486",
+      "7408",
+      "7432"
+    ]
+  },
+  {
+    "id": "elec-half-full-subtractor",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.2",
+    "title": "Half & Full Subtractor Circuits",
+    "caption": "Half Subtractor (XOR + NOT + AND) and Full Subtractor built from two Half Subtractors plus an OR gate, showing Diff and Borrow-out equations.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "half-subtractor",
+      "full-subtractor",
+      "combinational-logic",
+      "borrow"
+    ]
+  },
+  {
+    "id": "elec-nibble-adder-subtractor",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.3",
+    "title": "4-Bit Parallel Nibble Adder/Subtractor (Lab #4)",
+    "caption": "4-bit controllable Adder/Subtractor combining IC 7483 and four IC 7486 XOR gates; Mode M=0 adds A+B while M=1 forms 2's complement A+B'+1.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "adder-subtractor",
+      "ic-7483",
+      "ic-7486",
+      "parallel-adder",
+      "lab-4"
+    ]
+  },
+  {
+    "id": "elec-parity-gen-checker",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.4",
+    "title": "Parity Generator & Error Checker (Lab #5)",
+    "caption": "4-bit Even/Odd Parity Generator using a 3-XOR tree and corresponding 5-bit Receiver Parity Error Checker detecting single-bit transmission errors.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "parity-generator",
+      "parity-checker",
+      "error-detection",
+      "xor",
+      "lab-5"
+    ]
+  },
+  {
+    "id": "elec-mux-4to1",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.5",
+    "title": "4:1 Multiplexer Circuit & Truth Table (Lab #6)",
+    "caption": "4:1 Multiplexer AND–OR gate-level circuit, standard trapezoid block symbol, select truth table (S1, S0), and sum-of-products routing equation.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "multiplexer",
+      "mux",
+      "4-to-1",
+      "data-selector",
+      "ic-74153",
+      "lab-6"
+    ]
+  },
+  {
+    "id": "elec-7seg-display-real",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.6",
+    "title": "Physical 7-Segment LED Display (Lab #7 Reference)",
+    "caption": "Common-anode / common-cathode 7-segment display driven by BCD-to-7-segment decoder IC 7447 to show decimal digits 0–9.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Fil22plm • Wikimedia Commons",
+    "width": 1083,
+    "height": 680,
+    "tags": [
+      "electronics",
+      "7-segment",
+      "ic 7447",
+      "lab",
+      "display"
+    ]
+  },
+  {
+    "id": "elec-demux-1to4",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.6",
+    "title": "1:4 Demultiplexer & MUX Comparison (Lab #6)",
+    "caption": "1:4 Demultiplexer architecture, routing equations (Y0–Y3), synchronized MUX–DEMUX TDM channel diagram, and side-by-side comparison table.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "demultiplexer",
+      "demux",
+      "mux-vs-demux",
+      "data-distributor",
+      "lab-6"
+    ]
+  },
+  {
+    "id": "elec-bcd-7segment-7447",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.7",
+    "title": "BCD-to-7-Segment Decoder & LED (IC 7447, Lab #7)",
+    "caption": "Authentic 16-pin DIP IC 7447 pinout driving a Common-Anode 7-segment LED (segments a–g lit for digit '5') with complete active-low BCD segment truth table.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "bcd",
+      "7-segment",
+      "ic-7447",
+      "decoder",
+      "common-anode",
+      "lab-7"
+    ]
+  },
+  {
+    "id": "elec-decoder-74138-encoder",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.8",
+    "title": "3:8 Decoder (IC 74138) & Priority Encoder (Labs #7–#8)",
+    "caption": "Side-by-side architecture of the IC 74138 3:8 active-low decoder (G1, G2A', G2B' enables) and 8:3 / Decimal-to-BCD priority encoder (IC 74147/74148) with Boolean equations.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "decoder",
+      "encoder",
+      "ic-74138",
+      "priority-encoder",
+      "ic-74147",
+      "lab-7",
+      "lab-8"
+    ]
+  },
+  {
+    "id": "elec-comparator-7485",
+    "subjectId": "sub-elec",
+    "unitId": "sub-elec-u3",
+    "figCode": "ELC-3.9",
+    "title": "Magnitude Comparator & IC 7485 Cascading",
+    "caption": "1-bit and 2-bit magnitude comparator gate logic (A>B, A=B, A<B) alongside two cascaded 4-bit IC 7485 comparators configured for 8-bit word comparison.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "comparator",
+      "magnitude-comparator",
+      "ic-7485",
+      "cascading",
+      "xnor"
+    ]
+  },
+  {
+    "id": "math-unit1-map",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.1",
+    "title": "Unit 1 Concept Map: Graph Theory Foundations",
+    "caption": "Overview of Unit 1 linking graph terminology, degree theorems, special families, and matrix representations.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit1",
+      "concept-map",
+      "terminology",
+      "handshaking",
+      "matrices"
+    ]
+  },
+  {
+    "id": "math-graph-anatomy",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.2",
+    "title": "Graph Anatomy: Vertices, Edges, Loops & Digraph Degrees",
+    "caption": "Labeled diagram showing simple edges, parallel edges, self-loops (+2 degree), pendant and isolated vertices, plus digraph in-degree and out-degree.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "anatomy",
+      "vertices",
+      "edges",
+      "self-loop",
+      "pendant",
+      "isolated",
+      "digraph"
+    ]
+  },
+  {
+    "id": "math-graph-taxonomy",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.3",
+    "title": "Graph Taxonomy: Simple, Multigraph, Pseudograph & Digraph",
+    "caption": "Four-card taxonomy comparing Simple Graphs, Multigraphs, Pseudographs, and Simple Digraphs with concrete mini-graphs and real-world use cases.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "taxonomy",
+      "simple-graph",
+      "multigraph",
+      "pseudograph",
+      "digraph"
+    ]
+  },
+  {
+    "id": "math-handshaking-proof",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.4",
+    "title": "Handshaking Lemma & Odd-Degree Vertex Corollary",
+    "caption": "Visual proof of the Handshaking Lemma ∑deg(v) = 2|E| with worked 5-vertex graph and odd-degree pairing corollary.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "handshaking-lemma",
+      "degree-sum",
+      "odd-vertices",
+      "proof"
+    ]
+  },
+  {
+    "id": "math-havel-hakimi-trace",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.5",
+    "title": "Havel-Hakimi Algorithm: Graphic Sequence Reduction",
+    "caption": "Step-by-step Havel-Hakimi reduction proving (4,3,3,2,2,2) is graphic, paired with its realized 6-vertex, 8-edge simple graph.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "havel-hakimi",
+      "graphic-sequence",
+      "degree-sequence",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "math-special-graphs",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.6",
+    "title": "Special Graph Families: K₄, K₅, C₅, W₄, Q₃ & K₂,₃",
+    "caption": "Six foundational graph families drawn with exact topology and |V|, |E| formulas: complete, cycle, wheel, hypercube, and complete bipartite.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "special-graphs",
+      "complete",
+      "cycle",
+      "wheel",
+      "hypercube",
+      "bipartite"
+    ]
+  },
+  {
+    "id": "math-bipartite-2color",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.7",
+    "title": "Bipartite Graphs, 2-Colorability & Odd-Cycle Conflicts",
+    "caption": "Contrasts a 2-colorable bipartite graph (V₁ vs V₂) against odd cycles C₃ and C₅ that trigger color conflicts, summarizing König's theorem.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "bipartite",
+      "2-coloring",
+      "odd-cycle",
+      "konig-theorem"
+    ]
+  },
+  {
+    "id": "math-subgraphs-complement",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.8",
+    "title": "Subgraphs & Graph Complement (G, Spanning, Induced, G̅)",
+    "caption": "Side-by-side comparison of original graph G, spanning subgraph, induced subgraph G[W], and complement G̅ verifying |E(G)|+|E(G̅)| = n(n-1)/2.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "subgraphs",
+      "spanning-subgraph",
+      "induced-subgraph",
+      "complement"
+    ]
+  },
+  {
+    "id": "math-adj-incidence-matrix",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u1",
+    "figCode": "MTH-1.9",
+    "title": "Matrix Representations: Adjacency A vs Incidence M",
+    "caption": "Draws a 4-vertex, 4-edge graph alongside its exact 4×4 Adjacency Matrix A and 4×4 Incidence Matrix M with degree row sums and column sums.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "adjacency-matrix",
+      "incidence-matrix",
+      "graph-representation",
+      "unit1"
+    ]
+  },
+  {
+    "id": "math-unit2-map",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u2",
+    "figCode": "MTH-2.1",
+    "title": "Unit 2 Concept Map: Isomorphism, Connectivity & Trees",
+    "caption": "Overview of Unit 2 connecting graph isomorphism, walks/Euler/Hamilton paths, connectivity cut-sets, and trees.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit2",
+      "concept-map",
+      "isomorphism",
+      "connectivity",
+      "trees"
+    ]
+  },
+  {
+    "id": "math-isomorphism-bijection",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u2",
+    "figCode": "MTH-2.2",
+    "title": "Graph Isomorphism & Adjacency-Preserving Bijection",
+    "caption": "Demonstrates G₁ ≅ G₂ via explicit vertex bijection preserving degree-3 anchors, edge incidence, and cycle invariants.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "isomorphism",
+      "bijection",
+      "invariants",
+      "degree-sequence"
+    ]
+  },
+  {
+    "id": "math-walk-trail-path-cycle",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u2",
+    "figCode": "MTH-2.3",
+    "title": "Walks, Trails, Paths, Closed Walks & Cycles",
+    "caption": "Illustrates Walk, Trail, Path, Closed Walk, and Cycle on one graph with an exact edge/vertex repetition comparison table.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "walk",
+      "trail",
+      "path",
+      "cycle",
+      "closed-walk"
+    ]
+  },
+  {
+    "id": "math-cut-vertex-bridge",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u2",
+    "figCode": "MTH-2.4",
+    "title": "Cut-Vertices (Articulation Points) & Bridges (Cut-Edges)",
+    "caption": "Shows a connected graph with cut-vertices C, D and bridge e=(C,D), alongside the disconnected components produced by removing each.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "cut-vertex",
+      "bridge",
+      "cut-edge",
+      "connectivity",
+      "articulation-point"
+    ]
+  },
+  {
+    "id": "math-euler-hamilton-konigsberg",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u2",
+    "figCode": "MTH-2.5",
+    "title": "Königsberg Bridges, Eulerian Circuits & Hamiltonian Cycles",
+    "caption": "Three-panel visual contrasting the 4-odd-vertex Königsberg multigraph, an Eulerian circuit (all even degrees), and a Hamiltonian cycle.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "eulerian",
+      "hamiltonian",
+      "konigsberg",
+      "traversability"
+    ]
+  },
+  {
+    "id": "math-trees-properties",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u2",
+    "figCode": "MTH-2.6",
+    "title": "Trees, Forests & Binary Tree Classifications",
+    "caption": "Contrasts a disconnected forest with a rooted tree (root, internal nodes, leaves, levels, height h) plus Full and Complete binary trees.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "trees",
+      "forest",
+      "binary-tree",
+      "full-binary-tree",
+      "complete-binary-tree"
+    ]
+  },
+  {
+    "id": "math-tree-traversals",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u2",
+    "figCode": "MTH-2.7",
+    "title": "Binary Tree Traversals: Preorder, Inorder & Postorder",
+    "caption": "Maps Preorder (NLR), Inorder (LNR), and Postorder (LRN) traversal orders directly onto a 7-node binary tree with practical CS applications.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "tree-traversal",
+      "preorder",
+      "inorder",
+      "postorder",
+      "binary-tree"
+    ]
+  },
+  {
+    "id": "math-unit3-map",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u3",
+    "figCode": "MTH-3.1",
+    "title": "Unit 3 Concept Map: Graph Algorithms & Complexity",
+    "caption": "Summarizes BFS, DFS, Kruskal, Prim, and Dijkstra algorithms with their backing data structures, weight constraints, and Big-O complexities.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit3",
+      "concept-map",
+      "algorithms",
+      "mst",
+      "dijkstra",
+      "complexity"
+    ]
+  },
+  {
+    "id": "math-kruskal-mst-trace",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u3",
+    "figCode": "MTH-3.2",
+    "title": "Kruskal's Minimum Spanning Tree (MST) Trace",
+    "caption": "Traces Kruskal's algorithm on a 6-vertex weighted graph with Moss green MST edges, Brick red cycle rejections, and total weight 18.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "kruskal",
+      "mst",
+      "union-find",
+      "greedy",
+      "cycle-detection"
+    ]
+  },
+  {
+    "id": "math-prim-mst-trace",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u3",
+    "figCode": "MTH-3.3",
+    "title": "Prim's Minimum Spanning Tree (MST) Trace",
+    "caption": "Step-by-step Prim's MST construction starting at vertex A, highlighting the frontier cut and total optimal MST weight of 15.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "prim",
+      "mst",
+      "cut-property",
+      "greedy",
+      "priority-queue"
+    ]
+  },
+  {
+    "id": "math-dijkstra-trace",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u3",
+    "figCode": "MTH-3.4",
+    "title": "Dijkstra's Single-Source Shortest Path Algorithm",
+    "caption": "Visualizes Dijkstra's algorithm on a weighted digraph from source S with three distance relaxations and finalized shortest-path tree.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "dijkstra",
+      "shortest-path",
+      "relaxation",
+      "greedy",
+      "graph-algorithms"
+    ]
+  },
+  {
+    "id": "math-bfs-vs-dfs",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u3",
+    "figCode": "MTH-3.5",
+    "title": "BFS vs DFS Side-by-Side Traversal Comparison",
+    "caption": "Compares Breadth-First Search (layer rings, FIFO queue) against Depth-First Search (deep path, backtrack, LIFO stack) on the exact same graph.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "bfs",
+      "dfs",
+      "queue",
+      "stack",
+      "graph-traversal"
+    ]
+  },
+  {
+    "id": "math-unit4-map",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u4",
+    "figCode": "MTH-4.1",
+    "title": "Unit 4 Concept Map: Graph Databases, Neo4j & Cypher",
+    "caption": "Overview of Unit 4 connecting relational JOIN limits, the Labeled Property Graph model, Neo4j's Index-Free Adjacency, and Cypher queries.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "unit4",
+      "concept-map",
+      "neo4j",
+      "cypher",
+      "graph-database"
+    ]
+  },
+  {
+    "id": "math-rdbms-vs-neo4j",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u4",
+    "figCode": "MTH-4.2",
+    "title": "RDBMS Multi-JOIN vs Neo4j Index-Free Adjacency",
+    "caption": "Side-by-side comparison of 3-table SQL JOIN traversal versus Neo4j's native Index-Free Adjacency direct memory pointer hops.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "rdbms",
+      "neo4j",
+      "index-free-adjacency",
+      "sql-joins",
+      "performance"
+    ]
+  },
+  {
+    "id": "math-neo4j-lpg-cypher",
+    "subjectId": "sub-math",
+    "unitId": "sub-math-u4",
+    "figCode": "MTH-4.3",
+    "title": "Neo4j Labeled Property Graph & Cypher (CQL) Anatomy",
+    "caption": "Visualizes a Neo4j Labeled Property Graph instance paired with an annotated MATCH/WHERE/RETURN Cypher query and syntax breakdown.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "neo4j",
+      "cypher",
+      "lpg",
+      "property-graph",
+      "cql"
+    ]
+  },
+  {
+    "id": "eng-literary-gleam-matrix",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.0",
+    "title": "Literary Gleam — Master 4-Text Visual Matrix",
+    "caption": "Side-by-side comparison of Engine Trouble, The Gift of the Magi, A Red, Red Rose, and The Felling of the Banyan Tree by author, genre, theme, and literary device.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "literary-gleam",
+      "prose",
+      "poetry",
+      "matrix"
+    ]
+  },
+  {
+    "id": "eng-engine-trouble-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.1",
+    "title": "Engine Trouble — Malgudi Road Engine & Temple Elephant",
+    "caption": "R. K. Narayan's comic dilemma: winning a massive steam road-roller in a Malgudi fairground lottery and hiring a temple elephant to move it.",
+    "sourceType": "editorial",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Editorial Plate",
+    "width": 1120,
+    "height": 625,
+    "tags": [
+      "english",
+      "prose",
+      "engine trouble",
+      "rk narayan",
+      "malgudi"
+    ]
+  },
+  {
+    "id": "eng-gift-of-magi-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.2",
+    "title": "The Gift of the Magi — Heirloom Watch & Sacrifice",
+    "caption": "O. Henry's classic dramatic irony: Jim sells his heirloom gold pocket watch for Della's combs while she sells her hair for his fob chain.",
+    "sourceType": "wikimedia",
+    "license": "Public domain",
+    "attribution": "Edward Burne-Jones • Wikimedia Commons",
+    "width": 987,
+    "height": 680,
+    "tags": [
+      "english",
+      "prose",
+      "o henry",
+      "gift of the magi",
+      "irony"
+    ]
+  },
+  {
+    "id": "eng-engine-trouble-arc",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.3",
+    "title": "Engine Trouble — Comic Plot Arc",
+    "caption": "Stage-by-stage comic progression of R. K. Narayan's Engine Trouble from the Gaiety Land lottery win through elephant chaos and jail to earthquake rescue.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "engine-trouble",
+      "rk-narayan",
+      "plot-arc",
+      "irony"
+    ]
+  },
+  {
+    "id": "eng-gift-of-magi-irony",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u1",
+    "figCode": "ENG-1.4",
+    "title": "The Gift of the Magi — Duality & Irony",
+    "caption": "Visual duality diagram mapping Della's hair-for-chain and Jim's watch-for-combs sacrifices converging into O. Henry's Magi paradox.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "gift-of-the-magi",
+      "o-henry",
+      "irony",
+      "literature"
+    ]
+  },
+  {
+    "id": "eng-red-red-rose-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.1",
+    "title": "A Red, Red Rose — Robert Burns (1794)",
+    "caption": "Romantic imagery of a newly sprung June rose beside the Scottish coast — symbolizing enduring devotion even till all the seas gang dry.",
+    "sourceType": "editorial",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Editorial Plate",
+    "width": 1120,
+    "height": 625,
+    "tags": [
+      "english",
+      "poetry",
+      "robert burns",
+      "red red rose",
+      "romanticism"
+    ]
+  },
+  {
+    "id": "eng-banyan-tree-scene",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u2",
+    "figCode": "ENG-2.2",
+    "title": "The Felling of The Banyan Tree — Ancient Aerial Roots",
+    "caption": "Dilip Chitre's ecological & personal elegy: a sacred centuries-old Indian banyan with sweeping aerial roots felled before moving to concrete Mumbai.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Rahul O R • Wikimedia Commons",
+    "width": 1018,
+    "height": 680,
+    "tags": [
+      "english",
+      "poetry",
+      "dilip chitre",
+      "banyan tree",
+      "urbanization"
+    ]
+  },
+  {
+    "id": "eng-12-tenses-timeline",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u3",
+    "figCode": "ENG-3.1",
+    "title": "Complete 12-Tense Visual Timeline Matrix",
+    "caption": "3x4 grid mapping all twelve English tenses with structural formulas and crisp example sentences.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "grammar",
+      "tenses",
+      "timeline",
+      "verbs"
+    ]
+  },
+  {
+    "id": "eng-modals-ladder",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u3",
+    "figCode": "ENG-3.2",
+    "title": "Modal Verbs Strength Ladder",
+    "caption": "Hierarchical strength ladder of English modal auxiliaries (must/have to, should/ought to, will/would, can/could, may/might) plus four invariant syntax rules.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "grammar",
+      "modals",
+      "obligation",
+      "certainty"
+    ]
+  },
+  {
+    "id": "eng-concord-flowchart",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u3",
+    "figCode": "ENG-3.3",
+    "title": "Subject–Verb Concord Flowchart",
+    "caption": "Decision flowchart covering the five high-frequency subject-verb agreement rules: Each/Every, Either..or proximity, as well as first-subject, collective nouns, and compound 'and' subjects.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "grammar",
+      "concord",
+      "subject-verb-agreement",
+      "flowchart"
+    ]
+  },
+  {
+    "id": "eng-verbs-taxonomy",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u3",
+    "figCode": "ENG-3.4",
+    "title": "Verbs Classification Tree",
+    "caption": "Complete taxonomy tree categorizing English verbs into Main (Transitive, Intransitive), Auxiliary (Primary be/have/do and Modals), and Finite vs Non-Finite (Infinitive, Gerund, Participle).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "grammar",
+      "verbs",
+      "finite",
+      "non-finite",
+      "auxiliary"
+    ]
+  },
+  {
+    "id": "eng-punctuation-map",
+    "subjectId": "sub-eng",
+    "unitId": "sub-eng-u3",
+    "figCode": "ENG-3.5",
+    "title": "Punctuation Quick-Reference Map",
+    "caption": "Eight-card visual guide detailing exact usage and common exam pitfalls for comma, semicolon, colon, em dash, apostrophe, quotation marks, question mark, and exclamation mark.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "english",
+      "grammar",
+      "punctuation",
+      "writing",
+      "exam-tips"
+    ]
+  },
+  {
+    "id": "evs-multidisciplinary-wheel",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u1",
+    "figCode": "EVS-1.1",
+    "title": "Multidisciplinary Wheel of Environmental Studies",
+    "caption": "Radial diagram showing how Environmental Studies integrates Biology, Chemistry, Geology, Engineering, Economics, Law, and Sociology.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "evs",
+      "multidisciplinary",
+      "sustainability",
+      "unit-1"
+    ]
+  },
+  {
+    "id": "evs-ecological-pyramids",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.1",
+    "title": "Ecological Pyramids Comparison",
+    "caption": "Comparison of the always-upright Pyramid of Energy (10,000 -> 1,000 -> 100 -> 10 kcal) against upright and inverted Biomass and Number pyramids.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "evs",
+      "ecological-pyramids",
+      "lindeman",
+      "energy-flow",
+      "ecosystem"
+    ]
+  },
+  {
+    "id": "evs-food-web-cycles",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.2",
+    "title": "Food Web & Biogeochemical Cycles",
+    "caption": "Dual-panel diagram illustrating an interlinked terrestrial-aquatic food web alongside closed Carbon and Nitrogen biogeochemical nutrient loops.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "evs",
+      "food-web",
+      "carbon-cycle",
+      "nitrogen-cycle",
+      "ecosystem"
+    ]
+  },
+  {
+    "id": "evs-thar-desert",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.3",
+    "title": "Thar Desert Ecosystem — Xerophytic Adaptations",
+    "caption": "Arid northwestern biogeographic zone characterized by low rainfall (<250 mm/yr), spiny xerophytes (Cactus, Khejri), and nocturnal fauna.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 2.0",
+    "attribution": "Ashwin Kumar • Wikimedia Commons",
+    "width": 1026,
+    "height": 680,
+    "tags": [
+      "evs",
+      "ecosystem",
+      "desert",
+      "thar",
+      "xerophyte"
+    ]
+  },
+  {
+    "id": "evs-sundarbans-mangrove",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.4",
+    "title": "Sundarbans Tidal Mangrove Ecosystem",
+    "caption": "Estuarine wetland ecosystem with breathing pneumatophores and arched prop roots buffering coastal cyclones and nurturing marine life.",
+    "sourceType": "editorial",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Naturalist Plate",
+    "width": 1120,
+    "height": 625,
+    "tags": [
+      "evs",
+      "ecosystem",
+      "mangrove",
+      "sundarbans",
+      "aquatic"
+    ]
+  },
+  {
+    "id": "evs-indian-coral-reef",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u2",
+    "figCode": "EVS-2.5",
+    "title": "Marine Coral Reef Ecosystem (Andaman, Lakshadweep & Gulf of Mannar)",
+    "caption": "High-productivity marine ecosystem known as the 'rainforest of the sea', vulnerable to ocean warming and coral bleaching.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Harvinder Chandigarh • Wikimedia Commons",
+    "width": 1120,
+    "height": 630,
+    "tags": [
+      "evs",
+      "aquatic",
+      "marine",
+      "coral reef",
+      "biodiversity"
+    ]
+  },
+  {
+    "id": "evs-renewable-vs-nonrenewable",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u3",
+    "figCode": "EVS-3.1",
+    "title": "Renewable vs Non-Renewable Resources",
+    "caption": "Visual contrast between clean renewable resources (Solar, Wind, Hydro, Geothermal, Biomass), finite fossil fuels, and the ecological cascade of deforestation.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "evs",
+      "renewable",
+      "non-renewable",
+      "deforestation",
+      "resources"
+    ]
+  },
+  {
+    "id": "evs-india-biogeo-hotspots",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.1",
+    "title": "India's Biogeographic Zones & Hotspots",
+    "caption": "Schematic diagram of India's 10 biogeographic zones paired with the 4 global biodiversity hotspots (Himalaya, Western Ghats, Indo-Burma, Sundaland).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "hotspots",
+      "biogeographic-zones",
+      "india"
+    ]
+  },
+  {
+    "id": "evs-western-ghats-hotspot",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.2",
+    "title": "Western Ghats — Global Biodiversity Hotspot (Maharashtra–Kerala)",
+    "caption": "One of the world's 8 hottest biodiversity hotspots along the Sahyadri escarpment, harboring high amphibian, plant, and mammal endemism.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Every-leaf-that-trembles • Wikimedia Commons",
+    "width": 700,
+    "height": 482,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "hotspot",
+      "western ghats",
+      "sahyadri"
+    ]
+  },
+  {
+    "id": "evs-himalaya-alpine",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.3",
+    "title": "Himalayan Biodiversity Hotspot — Alpine & Sub-Alpine Zones",
+    "caption": "Steep altitudinal zonation from subtropical foothills to alpine meadows supporting snow leopards, Himalayan monals, and medicinal flora.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Guptaele • Wikimedia Commons",
+    "width": 907,
+    "height": 680,
+    "tags": [
+      "evs",
+      "biodiversity",
+      "himalaya",
+      "hotspot",
+      "alpine"
+    ]
+  },
+  {
+    "id": "evs-kaziranga-megadiversity",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.4",
+    "title": "Kaziranga National Park — In-Situ Conservation & Mega-Biodiversity",
+    "caption": "Flagship Indian in-situ conservation success protecting the Greater One-Horned Rhinoceros across Brahmaputra alluvial grasslands.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Tisha Mukherjee • Wikimedia Commons",
+    "width": 1020,
+    "height": 680,
+    "tags": [
+      "evs",
+      "conservation",
+      "in-situ",
+      "kaziranga",
+      "megadiversity"
+    ]
+  },
+  {
+    "id": "evs-conservation-values",
+    "subjectId": "sub-evs",
+    "unitId": "sub-evs-u4",
+    "figCode": "EVS-4.5",
+    "title": "In-Situ vs Ex-Situ Conservation & Values",
+    "caption": "Comparative layout contrasting In-Situ and Ex-Situ conservation methods alongside the 6-value radial biodiversity wheel.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "evs",
+      "conservation",
+      "in-situ",
+      "ex-situ",
+      "biodiversity-values"
+    ]
+  },
+  {
+    "id": "iks-chaturdasha-vidyasthana",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u1",
+    "figCode": "IKS-1.1",
+    "title": "Chaturdasha Vidyasthana (14 Abodes)",
+    "caption": "Radial knowledge wheel presenting the 14 classical Indian disciplines: 4 Vedas, 6 Vedangas, and 4 Upangas.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "iks",
+      "chaturdasha-vidyasthana",
+      "vedas",
+      "vedangas",
+      "upangas"
+    ]
+  },
+  {
+    "id": "iks-vedic-four-layers",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u1",
+    "figCode": "IKS-1.2",
+    "title": "Vedic Four Layers & Para/Apara Vidya",
+    "caption": "Architectural 4-tier breakdown of Samhita, Brahmana, Aranyaka, and Upanishad inside every Veda paired with the Mundaka Upanishad Para vs Apara Vidya framework.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "iks",
+      "vedas",
+      "samhita",
+      "upanishad",
+      "para-vidya"
+    ]
+  },
+  {
+    "id": "iks-nalanda-heritage",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u1",
+    "figCode": "IKS-1.3",
+    "title": "Nalanda Mahavihara — Ancient Indian Residential University",
+    "caption": "UNESCO World Heritage red-brick monastic university in Bihar (5th–12th century CE), center of the Guru-Shishya Parampara and global scholarship.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Sumitsurai • Wikimedia Commons",
+    "width": 1049,
+    "height": 680,
+    "tags": [
+      "iks",
+      "nalanda",
+      "university",
+      "heritage",
+      "gurukula"
+    ]
+  },
+  {
+    "id": "iks-darshanas-map",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u2",
+    "figCode": "IKS-2.1",
+    "title": "Indian Philosophy (Darshanas) Map",
+    "caption": "Complete taxonomy separating the 6 Orthodox Shad-Darshana schools (Nyaya, Vaisheshika, Sankhya, Yoga, Mimamsa, Vedanta) from the 3 Heterodox Nastika traditions (Charvaka, Buddhism, Jainism).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "iks",
+      "darshanas",
+      "philosophy",
+      "astika",
+      "nastika"
+    ]
+  },
+  {
+    "id": "iks-bhakti-sufi-synthesis",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u2",
+    "figCode": "IKS-2.2",
+    "title": "Bhakti–Sufi Devotional Synthesis",
+    "caption": "Visual chart comparing Nirguna Bhakti saints, Saguna regional traditions, and Chishti/Suhrawardi Sufi orders converging into India's syncretic cultural heritage.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "iks",
+      "bhakti",
+      "sufi",
+      "nirguna",
+      "saguna",
+      "synthesis"
+    ]
+  },
+  {
+    "id": "iks-math-astronomy-timeline",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.1",
+    "title": "Ancient Indian Math & Astronomy Timeline",
+    "caption": "Chronological timeline tracing breakthroughs from Sulba Sutras and Zero/Decimal through Aryabhata, Brahmagupta, Bhaskara II, and Madhava's Kerala School.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "iks",
+      "mathematics",
+      "astronomy",
+      "aryabhata",
+      "madhava",
+      "timeline"
+    ]
+  },
+  {
+    "id": "iks-jantar-mantar",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.2",
+    "title": "Jantar Mantar, Jaipur — Samrat Yantra Sundial",
+    "caption": "Monumental stone astronomical observatory measuring local solar time to ~2-second precision, continuing India's Siddhantic astronomy heritage.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Jakub Hałun • Wikimedia Commons",
+    "width": 1023,
+    "height": 680,
+    "tags": [
+      "iks",
+      "astronomy",
+      "jantar mantar",
+      "jaipur",
+      "science"
+    ]
+  },
+  {
+    "id": "iks-ayurveda-tridosha",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.3",
+    "title": "Ayurveda Tridosha & Unani Humors",
+    "caption": "Visual synthesis showing how the 5 Panchamahabhutas form Vata, Pitta, and Kapha doshas, compared alongside the 4 Unani humors (Akhlat).",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "iks",
+      "ayurveda",
+      "tridosha",
+      "panchamahabhuta",
+      "unani"
+    ]
+  },
+  {
+    "id": "iks-rani-ki-vav-stepwell",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.4",
+    "title": "Rani ki Vav — Ancient Indian Stepwell Water Architecture",
+    "caption": "Subterranean multi-storey stepwell in Patan, Gujarat demonstrating sustainable monsoon water harvesting, thermal cooling, and sculptural engineering.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Snehrashmi • Wikimedia Commons",
+    "width": 1020,
+    "height": 680,
+    "tags": [
+      "iks",
+      "architecture",
+      "stepwell",
+      "rani ki vav",
+      "water"
+    ]
+  },
+  {
+    "id": "iks-iron-pillar-delhi",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.5",
+    "title": "Iron Pillar of Delhi — Ancient Rust-Resistant Metallurgy",
+    "caption": "7.2-meter forge-welded wrought iron pillar (4th–5th c. CE) protected by a high-phosphorus passive misawite film that resists corrosion for 1,600+ years.",
+    "sourceType": "wikimedia",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Hridya08 • Wikimedia Commons",
+    "width": 1020,
+    "height": 680,
+    "tags": [
+      "iks",
+      "metallurgy",
+      "iron pillar",
+      "delhi",
+      "science"
+    ]
+  },
+  {
+    "id": "iks-indus-urban-grid",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.6",
+    "title": "Indus–Sarasvati Urban Planning & Hydraulic Engineering",
+    "caption": "Baked-brick grid streets, waterproof reservoirs, and covered drainage systems from Bronze Age Indian urban civilization.",
+    "sourceType": "wikimedia",
+    "license": "CC BY 4.0",
+    "attribution": "Wikimedia Commons",
+    "width": 1120,
+    "height": 670,
+    "tags": [
+      "iks",
+      "urban planning",
+      "indus valley",
+      "architecture"
+    ]
+  },
+  {
+    "id": "iks-indian-textiles-loom",
+    "subjectId": "sub-iks",
+    "unitId": "sub-iks-u3",
+    "figCode": "IKS-3.7",
+    "title": "Traditional Indian Handloom & Natural-Dye Textiles",
+    "caption": "Centuries-old mastery of cotton muslin, Banarasi/Kanchipuram silk brocades, indigo vat dyeing, and mordant block printing.",
+    "sourceType": "wikimedia",
+    "license": "CC BY 2.0",
+    "attribution": "McKay Savage • Wikimedia Commons",
+    "width": 907,
+    "height": 680,
+    "tags": [
+      "iks",
+      "textiles",
+      "handloom",
+      "weaving",
+      "dyeing"
+    ]
+  },
+  {
+    "id": "pt-sem1-15-10-roadmap",
+    "subjectId": "sub-pt",
+    "unitId": "sub-pt-u1",
+    "figCode": "PT-1.1",
+    "title": "Semester I P.E. 15/10 Attendance Roadmap",
+    "caption": "Visual attendance tracker displaying the 15-session Semester I base, 10-session mandatory qualifying threshold, and 5-absence warning buffer.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "pt",
+      "physical-education",
+      "attendance",
+      "roadmap",
+      "sem-1"
+    ]
+  },
+  {
+    "id": "pt-wednesday-session-flow",
+    "subjectId": "sub-pt",
+    "unitId": "sub-pt-u1",
+    "figCode": "PT-1.2",
+    "title": "Wednesday P.T. 3-Phase Protocol",
+    "caption": "Three-phase Wednesday Physical Training flow (Warm-Up 10m, Ground Drills 30m, Cool-Down 10m) paired with the mandatory uniform and project book checklist.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "pt",
+      "wednesday-pt",
+      "warmup",
+      "conditioning",
+      "checklist"
+    ]
+  },
+  {
+    "id": "pt-surya-namaskar-12",
+    "subjectId": "sub-pt",
+    "unitId": "sub-pt-u1",
+    "figCode": "PT-1.3",
+    "title": "Surya Namaskar 12-Step Sequence",
+    "caption": "Circular 12-step Surya Namaskar posture sequence displaying Sanskrit and English pose names synchronized with inhale, exhale, and hold breathing cues.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "pt",
+      "yoga",
+      "surya-namaskar",
+      "breathing",
+      "postures"
+    ]
+  },
+  {
+    "id": "pt-fitness-bmi-zones",
+    "subjectId": "sub-pt",
+    "unitId": "sub-pt-u1",
+    "figCode": "PT-1.4",
+    "title": "BMI Scale & Heart-Rate Training Zones",
+    "caption": "Dual fitness reference chart featuring the 4-band BMI classification ruler and 50%–90% Max Heart Rate aerobic training zones.",
+    "sourceType": "diagram",
+    "license": "ACCI OS Original",
+    "attribution": "ACCI OS Diagram Studio",
+    "width": 1200,
+    "height": 700,
+    "tags": [
+      "pt",
+      "bmi",
+      "heart-rate",
+      "fitness",
+      "cardio"
+    ]
+  }
+]

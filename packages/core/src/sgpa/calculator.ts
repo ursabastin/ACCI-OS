@@ -277,3 +277,68 @@ export function computeAttendanceStats(present: number, totalConducted: number, 
     neededToReachMin,
   };
 }
+
+export const PT_SEM1_TOTAL_SESSIONS = 15;
+export const PT_SEM1_MIN_BASELINE = 10;
+
+export interface PtAttendanceSummary {
+  attended: number;
+  missed: number;
+  loggedTotal: number;
+  totalBase: number;
+  minBaseline: number;
+  remainingToBaseline: number;
+  remainingSessions: number;
+  maxAbsencesAllowed: number;
+  absencesLeft: number;
+  baselineMet: boolean;
+  isAtRisk: boolean;
+  progressToBaselinePct: number;
+  progressOfBasePct: number;
+}
+
+/**
+ * Physical Education (P.E. / Wednesday P.T.) Semester I attendance model:
+ * - Total semester base: 15 sessions
+ * - Qualifying minimum baseline: 10 sessions (max 5 absences allowed)
+ */
+export function computePtAttendanceStats(
+  attended: number,
+  missed = 0,
+  totalBase = PT_SEM1_TOTAL_SESSIONS,
+  minBaseline = PT_SEM1_MIN_BASELINE,
+): PtAttendanceSummary {
+  const safeAttended = Math.max(0, attended);
+  const safeMissed = Math.max(0, missed);
+  const loggedTotal = safeAttended + safeMissed;
+  const remainingToBaseline = Math.max(0, minBaseline - safeAttended);
+  const remainingSessions = Math.max(0, totalBase - loggedTotal);
+  const maxAbsencesAllowed = Math.max(0, totalBase - minBaseline);
+  const absencesLeft = Math.max(0, maxAbsencesAllowed - safeMissed);
+  const baselineMet = safeAttended >= minBaseline;
+  const isAtRisk = !baselineMet && safeAttended + remainingSessions < minBaseline;
+  const progressToBaselinePct = Math.min(
+    100,
+    Math.round((safeAttended / Math.max(1, minBaseline)) * 100),
+  );
+  const progressOfBasePct = Math.min(
+    100,
+    Math.round((safeAttended / Math.max(1, totalBase)) * 100),
+  );
+
+  return {
+    attended: safeAttended,
+    missed: safeMissed,
+    loggedTotal,
+    totalBase,
+    minBaseline,
+    remainingToBaseline,
+    remainingSessions,
+    maxAbsencesAllowed,
+    absencesLeft,
+    baselineMet,
+    isAtRisk,
+    progressToBaselinePct,
+    progressOfBasePct,
+  };
+}

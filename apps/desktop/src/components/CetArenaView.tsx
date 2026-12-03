@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   CheckCircle2,
@@ -24,6 +24,7 @@ import {
   type McqBank,
   type McqOptionKey,
   type McqQuestion,
+  type VisualAssetMeta,
 } from '@bca/core';
 import {
   SectionHeader,
@@ -31,6 +32,7 @@ import {
   StatusBadge,
   SurfaceCard,
 } from './ui/Primitives';
+import { VisualFigureCard, VisualZoomLightbox } from './VisualFigureCard';
 
 interface Props {
   db: AppDatabaseSnapshot;
@@ -68,24 +70,40 @@ export function CetArenaView({
 }: Props) {
   const [mode, setMode] = useState<'anti_reels' | 'mocks' | 'add_q'>('anti_reels');
 
-  // Quick Sprint (4-Option) State
+  // Quick Sprint (4-Option) State — pinned by questionId so answering NEVER re-sorts mid-question!
   const [subFilter, setSubFilter] = useState('ALL');
   const [onlyMistakes, setOnlyMistakes] = useState(false);
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [sprintIdx, setSprintIdx] = useState(0);
-  const [picked, setPicked] = useState<McqOptionKey | null>(null);
+  const [queueVersion, setQueueVersion] = useState(0);
+  const [lockedAnswer, setLockedAnswer] = useState<{
+    questionId: string;
+    choice: McqOptionKey;
+  } | null>(null);
   const [streak, setStreak] = useState(0);
+  const [zoomVisual, setZoomVisual] = useState<VisualAssetMeta | null>(null);
+  const [showReview, setShowReview] = useState(false);
 
-  const feed = useMemo(
+  const questionsRef = useRef(db.mcqQuestions);
+  questionsRef.current = db.mcqQuestions;
+  const totalQuestionsCount = db.mcqQuestions.length;
+
+  const sprintQueueIds = useMemo(
     () =>
-      selectAntiReelsFeed(db.mcqQuestions, {
+      selectAntiReelsFeed(questionsRef.current, {
         subjectId: subFilter === 'ALL' ? null : subFilter,
         onlyMistakes,
         onlyBookmarked,
-      }),
-    [db.mcqQuestions, subFilter, onlyMistakes, onlyBookmarked],
+      }).map((q) => q.id),
+    [subFilter, onlyMistakes, onlyBookmarked, queueVersion, totalQuestionsCount],
   );
-  const currentQ = feed[sprintIdx % Math.max(1, feed.length)];
+  const activeQId = sprintQueueIds[sprintIdx % Math.max(1, sprintQueueIds.length)];
+  const currentQ = useMemo(
+    () => (activeQId ? db.mcqQuestions.find((q) => q.id === activeQId) : undefined),
+    [activeQId, db.mcqQuestions],
+  );
+  const picked =
+    currentQ && lockedAnswer?.questionId === currentQ.id ? lockedAnswer.choice : null;
 
   // Keyboard shortcuts (1-4 select, Enter next, B bookmark) in Quick Sprint mode
   useEffect(() => {
@@ -95,13 +113,13 @@ export function CetArenaView({
       const map: Record<string, McqOptionKey> = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
       if (map[e.key] && !picked) {
         const k = map[e.key];
-        setPicked(k);
+        setLockedAnswer({ questionId: currentQ.id, choice: k });
         const ok = k === currentQ.correctOption;
         onQuickAnswer(currentQ.id, ok);
         setStreak((s) => (ok ? s + 1 : 0));
       } else if (e.key === 'Enter' && picked) {
         setSprintIdx((i) => i + 1);
-        setPicked(null);
+        setLockedAnswer(null);
       } else if (e.key.toLowerCase() === 'b') {
         onToggleBookmark(currentQ.id);
       }
@@ -233,12 +251,18 @@ export function CetArenaView({
 
   const submitTest = () => {
     if (!activeAttempt || !activeBank) return;
+    // Flush currently selected option on the active question even if user clicked Submit directly
+    const flushedAttempt =
+      activeQuestions[examIdx] && tempOpt
+        ? updateCetResponse(activeAttempt, activeQuestions[examIdx].id, 'save', tempOpt, 5)
+        : activeAttempt;
     const { completedAttempt, updatedQuestions } = submitCetAttempt(
-      activeAttempt,
+      flushedAttempt,
       activeBank,
       db.mcqQuestions,
     );
     onRecordAttempt(completedAttempt, updatedQuestions);
+    setShowReview(false);
     setReport({
       bank: activeBank,
       attempt: completedAttempt,
@@ -290,7 +314,7 @@ export function CetArenaView({
                 onChange={(e) => {
                   setSubFilter(e.target.value);
                   setSprintIdx(0);
-                  setPicked(null);
+                  setLockedAnswer(null);
                 }}
                 className="rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-1.5 text-xs font-medium text-[#1C1917] focus:border-[#2D4F38] focus:outline-none"
               >
@@ -305,7 +329,7 @@ export function CetArenaView({
                 onClick={() => {
                   setOnlyMistakes((v) => !v);
                   setSprintIdx(0);
-                  setPicked(null);
+                  setLockedAnswer(null);
                 }}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   onlyMistakes
@@ -319,7 +343,7 @@ export function CetArenaView({
                 onClick={() => {
                   setOnlyBookmarked((v) => !v);
                   setSprintIdx(0);
-                  setPicked(null);
+                  setLockedAnswer(null);
                 }}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   onlyBookmarked
@@ -329,9 +353,20 @@ export function CetArenaView({
               >
                 Bookmarked
               </button>
+              <button
+                onClick={() => {
+                  setQueueVersion((v) => v + 1);
+                  setSprintIdx(0);
+                  setLockedAnswer(null);
+                }}
+                title="Reshuffle priority queue"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E6E1D6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#57534E] hover:bg-[#FAF8F4]"
+              >
+                <RotateCcw className="h-3 w-3" /> Refresh
+              </button>
             </div>
             <span className="font-mono text-[11px] text-[#78716C] tabular-nums">
-              {feed.length} queued • Keys 1–4 & Enter
+              {sprintQueueIds.length > 0 ? `${(sprintIdx % sprintQueueIds.length) + 1} / ${sprintQueueIds.length}` : '0'} queued • Keys 1–4 & Enter
             </span>
           </SurfaceCard>
 
@@ -367,6 +402,14 @@ export function CetArenaView({
                 </pre>
               )}
 
+              {currentQ.visualId && (
+                <VisualFigureCard
+                  visualId={currentQ.visualId}
+                  compact
+                  onOpenZoom={(v) => setZoomVisual(v)}
+                />
+              )}
+
               <div className="mt-6 space-y-2.5">
                 {(['A', 'B', 'C', 'D'] as const).map((k) => {
                   const text =
@@ -392,7 +435,7 @@ export function CetArenaView({
                       key={k}
                       disabled={picked !== null}
                       onClick={() => {
-                        setPicked(k);
+                        setLockedAnswer({ questionId: currentQ.id, choice: k });
                         const ok = k === currentQ.correctOption;
                         onQuickAnswer(currentQ.id, ok);
                         setStreak((s) => (ok ? s + 1 : 0));
@@ -416,8 +459,16 @@ export function CetArenaView({
 
               {picked && (
                 <div className="mt-5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-4">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#2D4F38]">
-                    Explanation
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className={`text-xs font-bold uppercase tracking-wider ${
+                        picked === currentQ.correctOption ? 'text-[#2D4F38]' : 'text-[#8C2D28]'
+                      }`}
+                    >
+                      {picked === currentQ.correctOption
+                        ? `Correct (${currentQ.correctOption})`
+                        : `You chose ${picked} • Correct Option: ${currentQ.correctOption}`}
+                    </div>
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#292524]">
                     {currentQ.explanation}
@@ -426,7 +477,7 @@ export function CetArenaView({
                     <button
                       onClick={() => {
                         setSprintIdx((i) => i + 1);
-                        setPicked(null);
+                        setLockedAnswer(null);
                       }}
                       className="rounded-lg bg-[#2D4F38] px-4 py-2 text-xs font-semibold text-white hover:bg-[#223D2B]"
                     >
@@ -577,6 +628,13 @@ export function CetArenaView({
                         <pre className="mt-3 overflow-x-auto rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] p-3.5 font-mono text-xs text-[#1C1917]">
                           {q.codeSnippet}
                         </pre>
+                      )}
+                      {q.visualId && (
+                        <VisualFigureCard
+                          visualId={q.visualId}
+                          compact
+                          onOpenZoom={(v) => setZoomVisual(v)}
+                        />
                       )}
                       <div className="mt-5 space-y-2.5">
                         {(['A', 'B', 'C', 'D'] as const).map((k) => {
@@ -731,9 +789,64 @@ export function CetArenaView({
                   ))}
                 </tbody>
               </table>
+
+              {/* Post-Submit Answer Key & Explanations Review */}
+              <div className="border-t border-[#EFECE4] pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowReview((v) => !v)}
+                  className="rounded-lg border border-[#E6E1D6] bg-[#FAF8F4] px-3.5 py-2 text-xs font-semibold text-[#1C1917] hover:border-[#2D4F38]"
+                >
+                  {showReview ? 'Hide Answer Review' : `Review All ${report.attempt.responses.length} Answers & Explanations`}
+                </button>
+                {showReview && (
+                  <div className="mt-4 max-h-[46vh] space-y-3 overflow-y-auto pr-1">
+                    {report.attempt.responses.map((r, idx) => {
+                      const q = db.mcqQuestions.find((item) => item.id === r.questionId);
+                      if (!q) return null;
+                      return (
+                        <div
+                          key={r.questionId}
+                          className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-4 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-bold text-[#1C1917]">Q{idx + 1}</span>
+                            <StatusBadge
+                              tone={
+                                !r.selectedOption
+                                  ? 'neutral'
+                                  : r.isCorrect
+                                    ? 'moss'
+                                    : 'brick'
+                              }
+                            >
+                              {!r.selectedOption
+                                ? `Skipped • Key: ${q.correctOption}`
+                                : r.isCorrect
+                                  ? `Correct (${r.selectedOption})`
+                                  : `Chose ${r.selectedOption} • Key: ${q.correctOption}`}
+                            </StatusBadge>
+                          </div>
+                          <p className="mt-1.5 font-semibold text-[#1C1917]">{q.questionText}</p>
+                          <p className="mt-1 leading-relaxed text-[#57534E]">{q.explanation}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </SurfaceCard>
           )}
         </div>
+      )}
+
+      {zoomVisual && (
+        <VisualZoomLightbox
+          visuals={[zoomVisual]}
+          activeIndex={0}
+          onChangeIndex={() => {}}
+          onClose={() => setZoomVisual(null)}
+        />
       )}
 
       {/* MODE 3: ADD CUSTOM 4-OPTION QUESTION */}

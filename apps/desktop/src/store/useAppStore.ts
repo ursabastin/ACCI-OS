@@ -488,26 +488,50 @@ export function useAppStore() {
   const logAttendance = useCallback(
     (subjectId: string, dateIso: string, slotType: 'lecture' | 'practical' | 'pt', status: AttendanceStatus) => {
       const now = Date.now();
-      setDb((prev) => ({
-        ...prev,
-        attendanceLogs: [
-          {
-            id: generateUuidV7(now),
-            subjectId,
-            dateIso,
-            slotType,
-            status,
-            updatedAt: now,
-            deviceId: meta.deviceId,
-            deletedAt: null,
-            dirty: true,
-          },
-          ...prev.attendanceLogs,
-        ],
-      }));
+      setDb((prev) => {
+        if (subjectId === 'sub-pt') {
+          const activePtCount = prev.attendanceLogs.filter(
+            (l) => !l.deletedAt && l.subjectId === 'sub-pt' && l.status !== 'cancelled' && l.status !== 'holiday',
+          ).length;
+          if (activePtCount >= 15) return prev;
+        }
+        return {
+          ...prev,
+          attendanceLogs: [
+            {
+              id: generateUuidV7(now),
+              subjectId,
+              dateIso,
+              slotType,
+              status,
+              updatedAt: now,
+              deviceId: meta.deviceId,
+              deletedAt: null,
+              dirty: true,
+            },
+            ...prev.attendanceLogs,
+          ],
+        };
+      });
     },
     [meta.deviceId],
   );
+
+  const undoLastPtAttendance = useCallback(() => {
+    const now = Date.now();
+    setDb((prev) => {
+      const target = prev.attendanceLogs.find((l) => !l.deletedAt && l.subjectId === 'sub-pt');
+      if (!target) return prev;
+      return {
+        ...prev,
+        attendanceLogs: prev.attendanceLogs.map((l) =>
+          l.id === target.id
+            ? { ...l, deletedAt: now, updatedAt: now, deviceId: meta.deviceId, dirty: true }
+            : l,
+        ),
+      };
+    });
+  }, [meta.deviceId]);
 
   const updatePortalLessons = useCallback(
     (trackerId: string, completedLessons: number, examCompleted?: boolean) => {
@@ -653,6 +677,7 @@ export function useAppStore() {
     upsertNote,
     attachFileOffline,
     logAttendance,
+    undoLastPtAttendance,
     updatePortalLessons,
     recordCetAttempt,
     recordQuickMcqAnswer,

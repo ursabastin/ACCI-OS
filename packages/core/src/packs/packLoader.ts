@@ -87,6 +87,54 @@ export function importSemesterPack(
         )
       : current.mcqBanks;
 
+  // Upgrade lab assignments non-destructively: keep marks, signatures, and user notes,
+  // while attaching newly added v1.3+ diagram references (`visualIds`) and updated viva Q&A.
+  const incomingLabMap = new Map(pack.labAssignments.map((l) => [l.id, l]));
+  const existingLabIds = new Set(current.labAssignments.map((l) => l.id));
+  const mergedLabs = [
+    ...current.labAssignments.map((lab) => {
+      const fresh = incomingLabMap.get(lab.id);
+      if (!fresh) return lab;
+      return {
+        ...lab,
+        visualIds: fresh.visualIds ?? lab.visualIds,
+        vivaQa: fresh.vivaQa?.length ? fresh.vivaQa : lab.vivaQa,
+      };
+    }),
+    ...pack.labAssignments
+      .filter((l) => !existingLabIds.has(l.id))
+      .map((l) => ({ ...l, dirty: false })),
+  ];
+
+  // Upgrade MCQ questions non-destructively: keep user spaced-repetition stats & bookmarks,
+  // while attaching newly added v1.3+ diagram references (`visualId`).
+  const incomingQMap = new Map(pack.mcqQuestions.map((q) => [q.id, q]));
+  const existingQIds = new Set(current.mcqQuestions.map((q) => q.id));
+  const mergedQuestions = [
+    ...current.mcqQuestions.map((q) => {
+      const fresh = incomingQMap.get(q.id);
+      if (!fresh) return q;
+      return {
+        ...q,
+        visualId: fresh.visualId !== undefined ? fresh.visualId : q.visualId,
+      };
+    }),
+    ...pack.mcqQuestions
+      .filter((q) => !existingQIds.has(q.id))
+      .map((q) => ({ ...q, dirty: false })),
+  ];
+
+  // Seed initial P.E. baseline logs (e.g. 5 completed Semester I sessions out of 15 base / 10 required)
+  // ONLY if the user has zero existing P.T. attendance logs (including soft-deleted ones).
+  const hasAnyPtLog = current.attendanceLogs.some((l) => l.subjectId === 'sub-pt');
+  const seededAttendanceLogs =
+    !hasAnyPtLog && pack.initialAttendanceLogs && pack.initialAttendanceLogs.length > 0
+      ? [
+          ...current.attendanceLogs,
+          ...pack.initialAttendanceLogs.map((l) => ({ ...l, dirty: false })),
+        ]
+      : current.attendanceLogs;
+
   return {
     semesters: upgradeSeedMeta(current.semesters, [{ ...pack.semester, dirty: false }]),
     subjects: upsertById(
@@ -101,15 +149,12 @@ export function importSemesterPack(
       current.topics,
       pack.topics.map((t) => ({ ...t, dirty: false })),
     ),
-    labAssignments: upsertById(
-      current.labAssignments,
-      pack.labAssignments.map((l) => ({ ...l, dirty: false })),
-    ),
+    labAssignments: mergedLabs,
     assessments: upsertById(
       current.assessments,
       pack.assessments.map((a) => ({ ...a, dirty: false })),
     ),
-    notes: upsertById(
+    notes: upgradeSeedMeta(
       current.notes,
       pack.notes.map((n) => ({ ...n, dirty: false })),
     ),
@@ -118,7 +163,7 @@ export function importSemesterPack(
       current.timetableSlots,
       pack.timetableSlots.map((t) => ({ ...t, dirty: false })),
     ),
-    attendanceLogs: current.attendanceLogs,
+    attendanceLogs: seededAttendanceLogs,
     portalTrackers: upsertById(
       current.portalTrackers,
       pack.portalTrackers.map((p) => ({ ...p, dirty: false })),
@@ -127,10 +172,7 @@ export function importSemesterPack(
       filteredExistingBanks,
       pack.mcqBanks.map((b) => ({ ...b, dirty: false })),
     ),
-    mcqQuestions: upsertById(
-      current.mcqQuestions,
-      pack.mcqQuestions.map((q) => ({ ...q, dirty: false })),
-    ),
+    mcqQuestions: mergedQuestions,
     mcqAttempts: current.mcqAttempts,
   };
 }

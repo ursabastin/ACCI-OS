@@ -11,7 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import {
-  computeAttendanceStats,
+  computePtAttendanceStats,
   computeSemesterSgpa,
   type AppDatabaseSnapshot,
   type DayOfWeek,
@@ -71,12 +71,11 @@ export function DashboardView({
   const totalMcqCorrect = db.mcqQuestions.reduce((s, q) => s + q.timesCorrect, 0);
 
   const ptLogs = db.attendanceLogs.filter(
-    (l) => l.subjectId === 'sub-pt' && l.status !== 'cancelled' && l.status !== 'holiday',
+    (l) => !l.deletedAt && l.subjectId === 'sub-pt' && l.status !== 'cancelled' && l.status !== 'holiday',
   );
-  const ptAtt = computeAttendanceStats(
+  const ptStats = computePtAttendanceStats(
     ptLogs.filter((l) => l.status === 'present').length,
-    ptLogs.length,
-    75,
+    ptLogs.filter((l) => l.status === 'absent').length,
   );
 
   return (
@@ -135,18 +134,22 @@ export function DashboardView({
         />
 
         <StatCard
-          label="Wednesday P.T."
-          value={ptLogs.length ? `${ptAtt.pct}%` : '75% Req.'}
-          sublabel="Track Suit, Shoes & P.T. Book"
+          label="Physical Ed (P.E.)"
+          value={`${ptStats.attended} / ${ptStats.totalBase}`}
+          sublabel={
+            ptStats.baselineMet
+              ? `Baseline ${ptStats.minBaseline}/${ptStats.totalBase} qualified!`
+              : `Min ${ptStats.minBaseline} required • ${ptStats.remainingToBaseline} more needed`
+          }
           icon={<Dumbbell className="h-4 w-4" />}
-          progressPct={ptLogs.length ? ptAtt.pct : 0}
-          accent="clay"
+          progressPct={ptStats.progressToBaselinePct}
+          accent={ptStats.baselineMet ? 'moss' : 'clay'}
           action={
             <button
               onClick={() => onNavigate('schedule')}
               className="shrink-0 font-semibold text-[#B2542D] hover:underline"
             >
-              Log P.T.
+              Log P.E.
             </button>
           }
         />

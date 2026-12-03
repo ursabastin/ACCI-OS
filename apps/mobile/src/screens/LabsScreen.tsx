@@ -12,9 +12,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import {
   computeWorkbookScaledScore,
+  getVisualById,
   type AppDatabaseSnapshot,
   type LabAssignment,
   type LabSignedStatus,
+  type VisualAssetMeta,
 } from '@bca/core';
 import {
   PrimaryButton,
@@ -23,6 +25,7 @@ import {
   SurfaceCard,
   sharedStyles,
 } from '../components/Primitives';
+import { VisualZoomModal } from '../components/VisualZoomModal';
 import { COLORS, RADIUS, TABULAR_NUMS } from '../theme/tokens';
 import { hapticLight, hapticSuccess } from '../utils/haptics';
 
@@ -43,6 +46,10 @@ export function LabsScreen({ db, onUpdateLab, onCaptureLabPhoto }: Props) {
   const [selectedSubId, setSelectedSubId] = useState(labSubjects[0]?.id ?? 'sub-c');
   const [vivaLab, setVivaLab] = useState<LabAssignment | null>(null);
   const [revealed, setRevealed] = useState<Record<number, boolean>>({});
+  const [labVisualDeck, setLabVisualDeck] = useState<{
+    visuals: VisualAssetMeta[];
+    index: number;
+  } | null>(null);
 
   const activeSubject = labSubjects.find((s) => s.id === selectedSubId) ?? labSubjects[0];
   const assignments = useMemo(
@@ -169,15 +176,34 @@ export function LabsScreen({ db, onUpdateLab, onCaptureLabPhoto }: Props) {
                 })}
               </View>
 
-              {/* Action Bar: Viva Shield + Offline Photo Proof */}
+              {/* Action Bar: Diagrams + Viva Shield + Offline Photo Proof */}
               <View style={styles.actionRow}>
+                {item.visualIds && item.visualIds.length > 0 && (
+                  <Pressable
+                    onPress={() => {
+                      hapticLight();
+                      const resolved = (item.visualIds ?? [])
+                        .map((id) => getVisualById(id))
+                        .filter((v): v is VisualAssetMeta => Boolean(v));
+                      if (resolved.length > 0) {
+                        setLabVisualDeck({ visuals: resolved, index: 0 });
+                      }
+                    }}
+                    style={[styles.actionBtn, { borderColor: COLORS.clayBorder, backgroundColor: COLORS.clayBg }]}
+                  >
+                    <Ionicons name="images-outline" size={16} color={COLORS.clay} />
+                    <Text style={[styles.actionText, { color: COLORS.clay }]}>
+                      Diagrams ({item.visualIds.length})
+                    </Text>
+                  </Pressable>
+                )}
                 <Pressable
                   onPress={() => openViva(item)}
                   style={[styles.actionBtn, { borderColor: COLORS.mossBorder, backgroundColor: COLORS.mossBg }]}
                 >
                   <Ionicons name="help-circle-outline" size={16} color={COLORS.moss} />
                   <Text style={[styles.actionText, { color: COLORS.moss }]}>
-                    2-Min Viva ({item.vivaQa.length})
+                    Viva ({item.vivaQa.length})
                   </Text>
                 </Pressable>
                 <Pressable
@@ -188,7 +214,7 @@ export function LabsScreen({ db, onUpdateLab, onCaptureLabPhoto }: Props) {
                   style={styles.actionBtn}
                 >
                   <Ionicons name="camera-outline" size={16} color={COLORS.inkSecondary} />
-                  <Text style={styles.actionText}>Photo Proof</Text>
+                  <Text style={styles.actionText}>Photo</Text>
                 </Pressable>
               </View>
 
@@ -275,6 +301,15 @@ export function LabsScreen({ db, onUpdateLab, onCaptureLabPhoto }: Props) {
           </View>
         </View>
       </Modal>
+
+      <VisualZoomModal
+        visuals={labVisualDeck?.visuals ?? []}
+        activeIndex={labVisualDeck ? labVisualDeck.index : null}
+        onChangeIndex={(index) =>
+          setLabVisualDeck((prev) => (prev ? { ...prev, index } : null))
+        }
+        onClose={() => setLabVisualDeck(null)}
+      />
     </View>
   );
 }

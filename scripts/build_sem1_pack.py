@@ -10,9 +10,15 @@ if SCRIPT_DIR not in sys.path:
 
 from sem1_content.notes_c_web import NOTES_C_WEB
 from sem1_content.notes_elec_math_iks import NOTES_ELEC_MATH_IKS
+from sem1_content.notes_c_math_deep import NOTES_C_MATH_DEEP
 from sem1_content.mcqs_c_web import BANKS_C_WEB, MCQS_C_WEB
 from sem1_content.mcqs_elec_math import BANKS_ELEC_MATH, MCQS_ELEC_MATH
 from sem1_content.mcqs_evs_eng_iks_pt import BANKS_EVS_ENG_IKS_PT, MCQS_EVS_ENG_IKS_PT
+from v13_visuals.visual_injector import (
+    attach_lab_visuals,
+    attach_mcq_visuals,
+    enhance_notes_with_visuals,
+)
 
 ROOT = r"c:\Users\ursabastin\OneDrive\Documents\Infograph\Academics (BCA Science)"
 SYL_DIR = os.path.join(ROOT, "Syllabus_Verbatim")
@@ -642,9 +648,10 @@ notes.append({
     "topicId": None,
     "title": "Physical Education (Every Wednesday) — Mandatory Rules & Checklist",
     "markdownBody": (
-        "# Compulsory First Year Physical Education (P.T.)\n\n"
+        "# Compulsory First Year Physical Education (P.E. / Wednesday P.T.)\n\n"
         "- **Schedule:** Every **Wednesday**\n"
-        "- **Mandatory Attendance:** Minimum **75% attendance** required to appear for final examinations (Prospectus p. 6).\n"
+        "- **Semester I Attendance Base:** **15 total P.E. sessions** in Semester I.\n"
+        "- **Mandatory Qualifying Baseline:** Minimum **10 sessions present** out of 15 (maximum 5 absences allowed).\n"
         "- **Required Uniform:** **Track Suit and Sports Shoes** (mandatory for P.T. period and examination).\n"
         "- **P.T. Project Book:** Compulsory submission; counts directly toward P.T. examination marks.\n"
         "- **P.T. Practical Exam:** Conducted in Term 2 (compulsory even for NSS/NCC exempted parade students).\n"
@@ -911,9 +918,48 @@ for g_idx, (g_subtitle, g_desc) in enumerate(grand_themes):
         "deletedAt": None,
     })
 
+# Append the 6 new C Programming & Graph Theory deep-dive structural notes (28 -> 34 notes)
+for dn in NOTES_C_MATH_DEEP:
+    notes.append({
+        "id": dn["id"],
+        "subjectId": dn["subjectId"],
+        "unitId": dn.get("unitId"),
+        "topicId": None,
+        "title": dn["title"],
+        "markdownBody": dn["markdownBody"],
+        "sourceType": dn.get("sourceType", "exam_cheat_sheet"),
+        "isPinned": dn.get("isPinned", False),
+        "updatedAt": NOW,
+        "deviceId": DEV,
+        "deletedAt": None,
+    })
+
+# Inject v1.3.0 visuals & structural blueprints across all 34 notes, 35 labs, and visual MCQs
+enhance_notes_with_visuals(notes)
+attach_lab_visuals(lab_assignments)
+attach_mcq_visuals(mcq_questions)
+
+# Seed 5 completed Semester I Wednesday P.E. sessions (Base 15 / Min 10 baseline)
+initial_pt_dates = ["2026-09-16", "2026-09-23", "2026-09-30", "2026-10-07", "2026-10-14"]
+initial_attendance_logs = [
+    {
+        "id": f"pt-sem1-seed-{i}",
+        "subjectId": "sub-pt",
+        "dateIso": d,
+        "slotType": "pt",
+        "status": "present",
+        "note": f"Semester I P.E. Session #{i} (Seeded baseline progress)",
+        "updatedAt": NOW + i,
+        "deviceId": DEV,
+        "deletedAt": None,
+    }
+    for i, d in enumerate(initial_pt_dates, 1)
+]
+
 # Strict Quality Assertions before saving
 assert len(mcq_banks) == 50, f"Expected exactly 50 mock banks, got {len(mcq_banks)}"
 assert len(mcq_questions) >= 1000, f"Expected >= 1000 unique questions, got {len(mcq_questions)}"
+assert len(notes) == 34, f"Expected 34 study notes (28 core + 6 C/Math deep dives), got {len(notes)}"
 for b in mcq_banks:
     if re.search(r"\bCET\b", f"{b['title']} {b['description']}"):
         raise ValueError(f"Forbidden CET label in bank {b['id']}")
@@ -924,7 +970,7 @@ for s in subjects:
     assert s["id"] in note_subjects, f"Missing built-in study notes for subject {s['id']} ({s['shortName']})"
 
 pack = {
-    "packVersion": "1.1.0-sem1",
+    "packVersion": "1.3.0-sem1",
     "degreeTrack": "BCA_SCIENCE_3YR",
     "semester": {
         "id": SEM_ID,
@@ -933,7 +979,7 @@ pack = {
         "academicYear": "2026-27",
         "title": "FY BCA (Science) — Semester I",
         "isActive": True,
-        "packVersion": "1.1.0-sem1",
+        "packVersion": "1.3.0-sem1",
         "updatedAt": NOW,
         "deviceId": DEV,
         "deletedAt": None,
@@ -945,6 +991,7 @@ pack = {
     "assessments": assessments,
     "notes": notes,
     "timetableSlots": timetable_objs,
+    "initialAttendanceLogs": initial_attendance_logs,
     "portalTrackers": portal_trackers,
     "mcqBanks": mcq_banks,
     "mcqQuestions": mcq_questions,

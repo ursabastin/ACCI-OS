@@ -18,6 +18,8 @@ apps/mobile/android/build/
 apps/mobile/android/app/build/
 apps/mobile/android/app/.cxx/
 apps/mobile/android/local.properties
+scripts/visuals_src/svg/
+scripts/visuals_src/compiled_webp/
 
 # Environment variables & secrets (NEVER commit)
 .env

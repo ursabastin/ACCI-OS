@@ -398,26 +398,50 @@ export function useMobileStore() {
     (subjectId: string, slotType: 'lecture' | 'practical' | 'pt', status: AttendanceStatus) => {
       const now = Date.now();
       const dateIso = new Date().toISOString().slice(0, 10);
-      setDb((p) => ({
-        ...p,
-        attendanceLogs: [
-          {
-            id: generateUuidV7(now),
-            subjectId,
-            dateIso,
-            slotType,
-            status,
-            updatedAt: now,
-            deviceId: meta.deviceId,
-            deletedAt: null,
-            dirty: true,
-          },
-          ...p.attendanceLogs,
-        ],
-      }));
+      setDb((p) => {
+        if (subjectId === 'sub-pt') {
+          const activePtCount = p.attendanceLogs.filter(
+            (l) => !l.deletedAt && l.subjectId === 'sub-pt' && l.status !== 'cancelled' && l.status !== 'holiday',
+          ).length;
+          if (activePtCount >= 15) return p;
+        }
+        return {
+          ...p,
+          attendanceLogs: [
+            {
+              id: generateUuidV7(now),
+              subjectId,
+              dateIso,
+              slotType,
+              status,
+              updatedAt: now,
+              deviceId: meta.deviceId,
+              deletedAt: null,
+              dirty: true,
+            },
+            ...p.attendanceLogs,
+          ],
+        };
+      });
     },
     [meta.deviceId],
   );
+
+  const undoLastPtAttendance = useCallback(() => {
+    const now = Date.now();
+    setDb((p) => {
+      const target = p.attendanceLogs.find((l) => !l.deletedAt && l.subjectId === 'sub-pt');
+      if (!target) return p;
+      return {
+        ...p,
+        attendanceLogs: p.attendanceLogs.map((l) =>
+          l.id === target.id
+            ? { ...l, deletedAt: now, updatedAt: now, deviceId: meta.deviceId, dirty: true }
+            : l,
+        ),
+      };
+    });
+  }, [meta.deviceId]);
 
   const incrementIks = useCallback(
     (delta: number) => {
@@ -530,6 +554,7 @@ export function useMobileStore() {
     updateLab,
     addQuickNote,
     logAttendance,
+    undoLastPtAttendance,
     incrementIks,
     recordQuickMcq,
     recordCetAttempt,

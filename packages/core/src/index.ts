@@ -7,3 +7,4 @@ export * from './sync/syncEngine';
 export * from './packs/packLoader';
 export * from './firebase/config';
 export * from './firebase/firestoreTransport';
+export * from './visuals';

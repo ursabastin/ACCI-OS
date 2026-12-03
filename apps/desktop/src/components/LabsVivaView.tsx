@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Camera, CheckCircle2, Eye, HelpCircle, Image as ImageIcon, X } from 'lucide-react';
+import { Camera, CheckCircle2, Eye, HelpCircle, Image as ImageIcon, Images, X } from 'lucide-react';
 import {
   computeWorkbookScaledScore,
+  getVisualById,
   type AppDatabaseSnapshot,
   type LabAssignment,
   type LabSignedStatus,
+  type VisualAssetMeta,
 } from '@bca/core';
 import {
   SectionHeader,
@@ -14,6 +16,7 @@ import {
   StatusBadge,
   SurfaceCard,
 } from './ui/Primitives';
+import { VisualZoomLightbox } from './VisualFigureCard';
 
 interface Props {
   db: AppDatabaseSnapshot;
@@ -39,6 +42,10 @@ export function LabsVivaView({ db, onUpdateLab, onAttachPhoto }: Props) {
   const [vivaLab, setVivaLab] = useState<LabAssignment | null>(null);
   const [revealed, setRevealed] = useState<Record<number, boolean>>({});
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [labVisualDeck, setLabVisualDeck] = useState<{
+    visuals: VisualAssetMeta[];
+    index: number;
+  } | null>(null);
 
   const labs = useMemo(
     () =>
@@ -205,17 +212,35 @@ export function LabsVivaView({ db, onUpdateLab, onAttachPhoto }: Props) {
                         )}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <button
-                        onClick={() => {
-                          setVivaLab(lab);
-                          setRevealed({});
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E1D6] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-semibold text-[#1C1917] hover:border-[#2D4F38] hover:bg-[#EBF2ED]"
-                      >
-                        <HelpCircle className="h-3.5 w-3.5 text-[#2D4F38]" />
-                        Viva ({lab.vivaQa.length})
-                      </button>
+                    <td className="px-3 py-3 text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                        {lab.visualIds && lab.visualIds.length > 0 && (
+                          <button
+                            onClick={() => {
+                              const resolved = (lab.visualIds ?? [])
+                                .map((id) => getVisualById(id))
+                                .filter((v): v is VisualAssetMeta => Boolean(v));
+                              if (resolved.length > 0) {
+                                setLabVisualDeck({ visuals: resolved, index: 0 });
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#CDE0D2] bg-[#EBF2ED] px-2 py-1 text-[11px] font-semibold text-[#223D2B] hover:bg-[#DCEAE0]"
+                          >
+                            <Images className="h-3 w-3" />
+                            Diagrams ({lab.visualIds.length})
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            setVivaLab(lab);
+                            setRevealed({});
+                          }}
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6E1D6] bg-[#FAF8F4] px-2 py-1 text-[11px] font-semibold text-[#1C1917] hover:border-[#2D4F38] hover:bg-[#EBF2ED]"
+                        >
+                          <HelpCircle className="h-3 w-3 text-[#2D4F38]" />
+                          Viva ({lab.vivaQa.length})
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -304,6 +329,17 @@ export function LabsVivaView({ db, onUpdateLab, onAttachPhoto }: Props) {
             />
           </div>
         </div>
+      )}
+      {/* Lab Diagrams & IC Pinouts Lightbox */}
+      {labVisualDeck && (
+        <VisualZoomLightbox
+          visuals={labVisualDeck.visuals}
+          activeIndex={labVisualDeck.index}
+          onChangeIndex={(index) =>
+            setLabVisualDeck((prev) => (prev ? { ...prev, index } : null))
+          }
+          onClose={() => setLabVisualDeck(null)}
+        />
       )}
     </div>
   );
