@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Dumbbell,
   FlaskConical,
+  Megaphone,
+  Pin,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -15,6 +17,7 @@ import {
   computeSemesterSgpa,
   type AppDatabaseSnapshot,
   type AttendanceStatus,
+  type ClassNotice,
 } from '@bca/core';
 import { SectionHeader, StatCard, StatusBadge, SurfaceCard } from './ui/Primitives';
 
@@ -25,6 +28,7 @@ interface Props {
   targetSgpa: number;
   pendingRows: number;
   pendingPhotos: number;
+  classNotices?: ClassNotice[];
   onNavigate: (tab: string) => void;
   onSyncNow: () => void;
   onUpdatePortal: (id: string, lessons: number) => void;
@@ -44,6 +48,7 @@ export function DashboardView({
   targetSgpa,
   pendingRows,
   pendingPhotos,
+  classNotices = [],
   onNavigate,
   onSyncNow,
   onUpdatePortal,
@@ -77,8 +82,52 @@ export function DashboardView({
     ptLogs.filter((l) => l.status === 'absent').length,
   );
 
+  const relevantNotices = classNotices
+    .filter((n) => n.targetBatch === 'ALL' || n.targetBatch === selectedBatch)
+    .slice(0, 3);
+
   return (
     <div className="space-y-6">
+      {/* Official Faculty Notices Strip (when published by teachers) */}
+      {relevantNotices.length > 0 && (
+        <SurfaceCard className="border-[#D4DFEA] bg-[#F4F8FB]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Megaphone className="h-4 w-4 text-[#1E3A4C]" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A4C]">
+                Official Faculty Notices ({relevantNotices.length})
+              </h3>
+            </div>
+            <span className="font-mono text-[11px] text-[#57534E]">
+              Div A • Batch {selectedBatch}
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+            {relevantNotices.map((n) => (
+              <div
+                key={n.id}
+                className="rounded-lg border border-[#DCE6EE] bg-white p-3 text-xs"
+              >
+                <div className="flex items-center gap-1.5">
+                  {n.pinned && <Pin className="h-3 w-3 text-[#9A6B16]" />}
+                  <span className="rounded bg-[#1E3A4C] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                    {n.category}
+                  </span>
+                  {n.dueDateIso && (
+                    <span className="font-mono text-[10px] font-semibold text-[#9A3412]">
+                      Due {n.dueDateIso}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1.5 font-bold text-[#1C1917]">{n.title}</div>
+                <p className="mt-0.5 line-clamp-2 text-[11px] text-[#57534E]">{n.body}</p>
+                <div className="mt-1.5 text-[10px] text-[#78716C]">— {n.authorName}</div>
+              </div>
+            ))}
+          </div>
+        </SurfaceCard>
+      )}
+
       {/* Row 1: Strict 4-Column Symmetrical Equal-Height KPI Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 items-stretch">
         <StatCard

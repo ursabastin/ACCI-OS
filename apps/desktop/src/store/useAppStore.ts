@@ -1,16 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FirestoreCloudTransport,
+  TOPIC_VIDEOS,
+  computeStudentTelemetrySummary,
   createEmptySnapshot,
+  deleteClassNotice,
+  evaluateWatchSample,
+  fetchUserRoleGrant,
   generateUuidV7,
   importSemesterPack,
+  listClassNotices,
+  listStudentSummaries,
+  publishClassNotice,
+  recordActivityEvent,
   runDualSyncCycle,
   sha256Hex,
   subscribeToSyncCursor,
+  upsertTelemetrySummary,
+  type ActivityEventType,
   type AppDatabaseSnapshot,
   type Assessment,
   type Attachment,
   type AttendanceStatus,
+  type ClassNotice,
   type CloudAuthUser,
   type LabSignedStatus,
   type McqAttempt,
@@ -18,9 +30,13 @@ import {
   type McqQuestion,
   type MediaBlobAdapter,
   type Note,
+  type NoticeCategory,
+  type RoleGrant,
   type SemesterPack,
   type SyncRunSummary,
+  type TelemetrySummary,
   type TopicMasteryStatus,
+  type UserRole,
 } from '@bca/core';
 import sem1PackRaw from '@bca/core/seeds/sem1_fy.json';
 import {
@@ -38,7 +54,9 @@ import {
 
 const DB_STORAGE_KEY = 'bca_tracker_snapshot_v1';
 const META_STORAGE_KEY = 'bca_tracker_meta_v2';
+const NOTICES_STORAGE_KEY = 'bca_tracker_notices_v1';
 const BLOB_PREFIX = 'bca_tracker_blob_';
+const APP_VERSION = '1.5.0';
 
 export type AvatarTone = 'moss' | 'clay' | 'ochre' | 'slate';
 
@@ -187,7 +205,131 @@ export function useAppStore() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [roleGrant, setRoleGrant] = useState<RoleGrant | null>(null);
+  const [viewMode, setViewMode] = useState<'student' | 'faculty'>('student');
+  const [classNotices, setClassNotices] = useState<ClassNotice[]>(() => {
+    try {
+      const raw = localStorage.getItem(NOTICES_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as ClassNotice[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [studentCohort, setStudentCohort] = useState<TelemetrySummary[]>([]);
+  const [facultyLoading, setFacultyLoading] = useState(false);
+  const [teacherSessionsCount, setTeacherSessionsCount] = useState(0);
+  const [subjectsInspected, setSubjectsInspected] = useState<string[]>([]);
+  const [lastReviewedBatch, setLastReviewedBatch] = useState('ALL');
   const syncingRef = useRef(false);
+  const lastTelemetryPushRef = useRef(0);
+
+  const userRole: UserRole = roleGrant?.active ? roleGrant.role : 'student';
+  const assignedSubjects = roleGrant?.assignedSubjects ?? ['ALL'];
+
+  const logBehaviorEvent = useCallback(
+    (eventType: ActivityEventType, targetId: string, detail: string) => {
+      const firestore = getDesktopFirestore();
+      if (!firestore || !authUser || !isOnline) return;
+      void recordActivityEvent(firestore, {
+        uid: authUser.uid,
+        email: authUser.email,
+        displayName: authUser.displayName,
+        role: userRole,
+        eventType,
+        targetId,
+        detail,
+        platform: 'windows',
+      }).catch(() => {});
+    },
+    [authUser, isOnline, userRole],
+  );
+
+  const publishTelemetry = useCallback(
+    async (
+      snapshotOverride?: AppDatabaseSnapshot,
+      force = false,
+      teacherPatch?: {
+        teacherSessions?: number;
+        noticesPublished?: number;
+        lastReviewedBatch?: string;
+        subjectsInspected?: string[];
+      },
+    ) => {
+      const firestore = getDesktopFirestore();
+      if (!firestore || !authUser || !isOnline) return;
+      const now = Date.now();
+      if (!force && now - lastTelemetryPushRef.current < 15_000) return;
+      lastTelemetryPushRef.current = now;
+      try {
+        const myNoticesCount = classNotices.filter((n) => n.authorUid === authUser.uid).length;
+        const summary = computeStudentTelemetrySummary(
+          snapshotOverride ?? db,
+          {
+            uid: authUser.uid,
+            email: authUser.email,
+            displayName: authUser.displayName,
+            role: userRole,
+            batch: meta.selectedBatch,
+            platform: 'windows',
+            appVersion: APP_VERSION,
+            totalCatalogVideos: TOPIC_VIDEOS.length,
+            teacherStats: {
+              teacherSessions: teacherPatch?.teacherSessions ?? teacherSessionsCount,
+              noticesPublished: teacherPatch?.noticesPublished ?? myNoticesCount,
+              lastReviewedBatch: teacherPatch?.lastReviewedBatch ?? lastReviewedBatch,
+              subjectsInspected: teacherPatch?.subjectsInspected ?? subjectsInspected,
+            },
+          },
+          now,
+        );
+        await upsertTelemetrySummary(firestore, summary);
+      } catch {
+        // Offline or rules not yet deployed — silently tolerated
+      }
+    },
+    [
+      authUser,
+      classNotices,
+      db,
+      isOnline,
+      lastReviewedBatch,
+      meta.selectedBatch,
+      subjectsInspected,
+      teacherSessionsCount,
+      userRole,
+    ],
+  );
+
+  const refreshClassNotices = useCallback(async () => {
+    const firestore = getDesktopFirestore();
+    if (!firestore || !authUser || !isOnline) return;
+    try {
+      const notices = await listClassNotices(firestore);
+      setClassNotices(notices);
+      try {
+        localStorage.setItem(NOTICES_STORAGE_KEY, JSON.stringify(notices));
+      } catch {
+        // ignore quota
+      }
+    } catch {
+      // keep cached notices offline
+    }
+  }, [authUser, isOnline]);
+
+  const refreshFacultyCohort = useCallback(async () => {
+    const firestore = getDesktopFirestore();
+    if (!firestore || !authUser || !isOnline) return;
+    if (userRole !== 'teacher' && userRole !== 'admin') return;
+    setFacultyLoading(true);
+    try {
+      const students = await listStudentSummaries(firestore);
+      setStudentCohort(students);
+    } catch {
+      // ignore
+    } finally {
+      setFacultyLoading(false);
+    }
+  }, [authUser, isOnline, userRole]);
 
   const hydrateCloudProfile = useCallback(async (uid: string) => {
     try {
@@ -210,13 +352,49 @@ export function useAppStore() {
     }
   }, []);
 
-  // Subscribe to Firebase Email Auth session & hydrate Firestore profile (fixes B1/B2 batch drift)
+  // Subscribe to Firebase Email Auth session & hydrate Firestore profile + RBAC role grant
   useEffect(() => {
     return subscribeAuth((u) => {
       setAuthUser(u);
       setAuthReady(true);
       if (u) {
         void hydrateCloudProfile(u.uid);
+        const firestore = getDesktopFirestore();
+        if (firestore) {
+          void fetchUserRoleGrant(firestore, u.email).then((grant) => {
+            setRoleGrant(grant);
+            if (grant?.active && grant.role === 'teacher') {
+              setViewMode('faculty');
+              setTeacherSessionsCount((c) => c + 1);
+              void recordActivityEvent(firestore, {
+                uid: u.uid,
+                email: u.email,
+                displayName: grant.displayName || u.displayName,
+                role: 'teacher',
+                eventType: 'teacher_session_start',
+                targetId: 'faculty_desk',
+                detail: 'Opened ACCI OS Faculty Desk on Windows',
+                platform: 'windows',
+              }).catch(() => {});
+            } else {
+              setViewMode('student');
+              void recordActivityEvent(firestore, {
+                uid: u.uid,
+                email: u.email,
+                displayName: u.displayName,
+                role: grant?.active ? grant.role : 'student',
+                eventType: 'session_start',
+                targetId: 'student_workspace',
+                detail: 'Opened ACCI OS Desktop',
+                platform: 'windows',
+              }).catch(() => {});
+            }
+          });
+        }
+      } else {
+        setRoleGrant(null);
+        setViewMode('student');
+        setStudentCohort([]);
       }
     });
   }, [hydrateCloudProfile]);
@@ -254,6 +432,7 @@ export function useAppStore() {
       db.mcqBanks,
       db.mcqQuestions,
       db.mcqAttempts,
+      db.videoProgress ?? [],
     ];
     const dirtyRows = allTables.reduce(
       (sum, list) => sum + list.filter((r) => r.dirty).length,
@@ -307,6 +486,8 @@ export function useAppStore() {
       );
 
       setDb(nextSnapshot);
+      void publishTelemetry(nextSnapshot, true);
+      void refreshClassNotices();
       setMeta((prev) => ({
         ...prev,
         lastPulledSeq: summary.latestSeq,
@@ -349,10 +530,14 @@ export function useAppStore() {
     };
   }, [authUser, cloudReady, syncNow]);
 
-  // Auto-sync right after signing in + subscribe to remote cross-device cursor updates
+  // Auto-sync right after signing in + load class notices + subscribe to remote cross-device cursor updates
   useEffect(() => {
     if (!authUser || !cloudReady || !isOnline) return;
     void syncNow();
+    void refreshClassNotices();
+    if (userRole === 'teacher' || userRole === 'admin') {
+      void refreshFacultyCohort();
+    }
     const firestore = getDesktopFirestore();
     if (!firestore) return;
     return subscribeToSyncCursor(firestore, authUser.uid, meta.deviceId, (latestSeq) => {
@@ -360,7 +545,7 @@ export function useAppStore() {
         void syncNow();
       }
     });
-  }, [authUser?.uid, cloudReady, isOnline]);
+  }, [authUser?.uid, cloudReady, isOnline, userRole]);
 
   const signIn = useCallback(
     async (email: string, password: string) => {
@@ -716,6 +901,162 @@ export function useAppStore() {
     [db.mcqBanks, meta.deviceId],
   );
 
+  const recordVideoWatchSample = useCallback(
+    (sample: {
+      topicId: string;
+      youtubeId: string;
+      currentSec: number;
+      durationSec: number;
+      deltaWatchedSec: number;
+    }) => {
+      const existing = (db.videoProgress ?? []).find((v) => v.topicId === sample.topicId);
+      const result = evaluateWatchSample(existing, {
+        ...sample,
+        deviceId: meta.deviceId,
+      });
+
+      setDb((prev) => {
+        const list = prev.videoProgress ?? [];
+        const hasExisting = list.some((v) => v.topicId === sample.topicId);
+        const nextVideoProgress = hasExisting
+          ? list.map((v) => (v.topicId === sample.topicId ? result.progress : v))
+          : [result.progress, ...list];
+
+        const nextTopics = result.justCompleted
+          ? prev.topics.map((t) =>
+              t.id === sample.topicId &&
+              (t.status === 'not_started' || t.status === 'learning')
+                ? {
+                    ...t,
+                    status: 'revised' as TopicMasteryStatus,
+                    lastRevisedAt: Date.now(),
+                    updatedAt: Date.now(),
+                    deviceId: meta.deviceId,
+                    dirty: true,
+                  }
+                : t,
+            )
+          : prev.topics;
+
+        return {
+          ...prev,
+          videoProgress: nextVideoProgress,
+          topics: nextTopics,
+        };
+      });
+
+      if (result.wasSkipBlocked) {
+        logBehaviorEvent(
+          'video_skip_blocked',
+          sample.topicId,
+          `Blocked forward skip attempt #${result.progress.skipAttempts}`,
+        );
+      } else if (result.justCompleted) {
+        logBehaviorEvent(
+          'video_completed',
+          sample.topicId,
+          `Completed focus lecture (${result.progress.completedPct}%)`,
+        );
+        void publishTelemetry(undefined, true);
+      }
+
+      return {
+        wasSkipBlocked: result.wasSkipBlocked,
+        snapBackSec: result.snapBackSec,
+        justCompleted: result.justCompleted,
+      };
+    },
+    [db.videoProgress, logBehaviorEvent, meta.deviceId, publishTelemetry],
+  );
+
+  const submitClassNotice = useCallback(
+    async (input: {
+      id?: string;
+      title: string;
+      body: string;
+      category: NoticeCategory;
+      targetBatch: 'ALL' | 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6';
+      subjectId: string;
+      dueDateIso?: string;
+      pinned?: boolean;
+      existingCreatedAt?: number;
+    }) => {
+      const firestore = getDesktopFirestore();
+      if (!firestore || !authUser) return null;
+      const saved = await publishClassNotice(firestore, {
+        ...input,
+        authorUid: authUser.uid,
+        authorName: roleGrant?.displayName || authUser.displayName,
+        authorEmail: authUser.email,
+      });
+      setClassNotices((prev) => {
+        const filtered = prev.filter((n) => n.id !== saved.id);
+        const next = [saved, ...filtered].sort((a, b) =>
+          a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : b.createdAt - a.createdAt,
+        );
+        try {
+          localStorage.setItem(NOTICES_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      logBehaviorEvent(
+        'teacher_notice_published',
+        saved.id,
+        `Published ${saved.category} notice (${saved.targetBatch}): ${saved.title.slice(0, 60)}`,
+      );
+      void publishTelemetry(undefined, true, {
+        noticesPublished: classNotices.filter((n) => n.authorUid === authUser.uid).length + 1,
+      });
+      return saved;
+    },
+    [authUser, classNotices, logBehaviorEvent, publishTelemetry, roleGrant?.displayName],
+  );
+
+  const removeClassNotice = useCallback(
+    async (noticeId: string) => {
+      const firestore = getDesktopFirestore();
+      if (!firestore) return;
+      await deleteClassNotice(firestore, noticeId);
+      setClassNotices((prev) => {
+        const next = prev.filter((n) => n.id !== noticeId);
+        try {
+          localStorage.setItem(NOTICES_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
+  const trackFacultyAction = useCallback(
+    (
+      eventType:
+        | 'teacher_batch_filtered'
+        | 'teacher_student_viewed'
+        | 'teacher_visual_projected',
+      targetId: string,
+      detail: string,
+      opts?: { batch?: string; subjectId?: string },
+    ) => {
+      logBehaviorEvent(eventType, targetId, detail);
+      const nextBatch = opts?.batch ?? lastReviewedBatch;
+      const nextSubs = opts?.subjectId
+        ? Array.from(new Set([...subjectsInspected, opts.subjectId])).slice(0, 12)
+        : subjectsInspected;
+      if (opts?.batch) setLastReviewedBatch(nextBatch);
+      if (opts?.subjectId) setSubjectsInspected(nextSubs);
+      void publishTelemetry(undefined, false, {
+        lastReviewedBatch: nextBatch,
+        subjectsInspected: nextSubs,
+      });
+    },
+    [lastReviewedBatch, logBehaviorEvent, publishTelemetry, subjectsInspected],
+  );
+
   const importPackJson = useCallback((pack: SemesterPack) => {
     setDb((prev) => importSemesterPack(prev, pack));
   }, []);
@@ -800,6 +1141,21 @@ export function useAppStore() {
     recordQuickMcqAnswer,
     toggleMcqBookmark,
     addCustomMcq,
+    recordVideoWatchSample,
     importPackJson,
+    userRole,
+    roleGrant,
+    assignedSubjects,
+    viewMode,
+    setViewMode,
+    classNotices,
+    studentCohort,
+    facultyLoading,
+    refreshClassNotices,
+    refreshFacultyCohort,
+    submitClassNotice,
+    removeClassNotice,
+    trackFacultyAction,
+    logBehaviorEvent,
   };
 }

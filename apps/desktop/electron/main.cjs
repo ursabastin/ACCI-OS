@@ -1,5 +1,21 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, session, shell } = require('electron');
 const path = require('path');
+
+function configureYouTubeEmbedHeaders() {
+  const filter = {
+    urls: [
+      'https://*.youtube-nocookie.com/*',
+      'https://*.youtube.com/*',
+      'https://*.googlevideo.com/*',
+    ],
+  };
+  session.defaultSession.webRequest.onBeforeSendHeaders(filter, (details, callback) => {
+    const headers = { ...details.requestHeaders };
+    headers['Referer'] = 'https://acci-os.app/';
+    headers['Origin'] = 'https://acci-os.app';
+    callback({ requestHeaders: headers });
+  });
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -19,6 +35,10 @@ function createWindow() {
   Menu.setApplicationMenu(null);
 
   win.webContents.setWindowOpenHandler(({ url }) => {
+    // Keep YouTube embed click-throughs blocked inside Focus Mode
+    if (/youtube\.com|youtu\.be/i.test(url)) {
+      return { action: 'deny' };
+    }
     shell.openExternal(url);
     return { action: 'deny' };
   });
@@ -28,6 +48,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  configureYouTubeEmbedHeaders();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

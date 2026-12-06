@@ -16,6 +16,7 @@ export function createEmptySnapshot(): AppDatabaseSnapshot {
     mcqBanks: [],
     mcqQuestions: [],
     mcqAttempts: [],
+    videoProgress: [],
   };
 }
 
@@ -97,6 +98,8 @@ export function importSemesterPack(
       if (!fresh) return lab;
       return {
         ...lab,
+        title: !lab.dirty ? fresh.title : lab.title,
+        workbookRef: !lab.dirty ? fresh.workbookRef : lab.workbookRef,
         visualIds: fresh.visualIds ?? lab.visualIds,
         vivaQa: fresh.vivaQa?.length ? fresh.vivaQa : lab.vivaQa,
       };
@@ -174,5 +177,6 @@ export function importSemesterPack(
     ),
     mcqQuestions: mergedQuestions,
     mcqAttempts: current.mcqAttempts,
+    videoProgress: current.videoProgress ?? [],
   };
 }

@@ -23,6 +23,7 @@ export const SYNC_TABLES: SyncTableKey[] = [
   'mcqBanks',
   'mcqQuestions',
   'mcqAttempts',
+  'videoProgress',
 ];
 
 export interface SyncDeltaPayload {
@@ -165,6 +166,7 @@ export async function runDualSyncCycle(
     mcqBanks: [...snapshot.mcqBanks],
     mcqQuestions: [...snapshot.mcqQuestions],
     mcqAttempts: [...snapshot.mcqAttempts],
+    videoProgress: [...(snapshot.videoProgress ?? [])],
   };
 
   let uploadedAttachments = 0;

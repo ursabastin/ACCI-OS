@@ -6,23 +6,39 @@ import * as FileSystem from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import {
   FirestoreCloudTransport,
+  TOPIC_VIDEOS,
+  computeStudentTelemetrySummary,
   createEmptySnapshot,
+  deleteClassNotice,
+  evaluateWatchSample,
+  fetchUserRoleGrant,
   generateUuidV7,
   importSemesterPack,
+  listClassNotices,
+  listStudentSummaries,
+  publishClassNotice,
+  recordActivityEvent,
   runDualSyncCycle,
   sha256Hex,
   subscribeToSyncCursor,
+  upsertTelemetrySummary,
+  type ActivityEventType,
   type AppDatabaseSnapshot,
   type Attachment,
   type AttendanceStatus,
+  type ClassNotice,
   type CloudAuthUser,
   type LabSignedStatus,
   type McqAttempt,
   type McqQuestion,
   type MediaBlobAdapter,
   type Note,
+  type NoticeCategory,
+  type RoleGrant,
   type SemesterPack,
+  type TelemetrySummary,
   type TopicMasteryStatus,
+  type UserRole,
 } from '@bca/core';
 import sem1PackRaw from '@bca/core/seeds/sem1_fy.json';
 import {
@@ -40,7 +56,9 @@ import {
 
 const DB_KEY = 'bca_mobile_snapshot_v1';
 const META_KEY = 'bca_mobile_meta_v2';
+const NOTICES_KEY = 'bca_mobile_notices_v1';
 const MEDIA_DIR = `${FileSystem.documentDirectory ?? ''}bca_media/`;
+const APP_VERSION = '1.5.0';
 
 export type MobileAvatarTone = 'moss' | 'clay' | 'ochre' | 'slate';
 
@@ -110,7 +128,122 @@ export function useMobileStore() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [roleGrant, setRoleGrant] = useState<RoleGrant | null>(null);
+  const [viewMode, setViewMode] = useState<'student' | 'faculty'>('student');
+  const [classNotices, setClassNotices] = useState<ClassNotice[]>([]);
+  const [studentCohort, setStudentCohort] = useState<TelemetrySummary[]>([]);
+  const [facultyLoading, setFacultyLoading] = useState(false);
+  const [teacherSessionsCount, setTeacherSessionsCount] = useState(0);
+  const [subjectsInspected, setSubjectsInspected] = useState<string[]>([]);
+  const [lastReviewedBatch, setLastReviewedBatch] = useState('ALL');
   const syncingRef = useRef(false);
+  const lastTelemetryPushRef = useRef(0);
+
+  const userRole: UserRole = roleGrant?.active ? roleGrant.role : 'student';
+  const assignedSubjects = roleGrant?.assignedSubjects ?? ['ALL'];
+  const platformTag = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'web' ? 'web' : 'android';
+
+  const logBehaviorEvent = useCallback(
+    (eventType: ActivityEventType, targetId: string, detail: string) => {
+      const firestore = getMobileFirestore();
+      if (!firestore || !authUser || !isOnline) return;
+      void recordActivityEvent(firestore, {
+        uid: authUser.uid,
+        email: authUser.email,
+        displayName: authUser.displayName,
+        role: userRole,
+        eventType,
+        targetId,
+        detail,
+        platform: platformTag,
+      }).catch(() => {});
+    },
+    [authUser, isOnline, platformTag, userRole],
+  );
+
+  const publishTelemetry = useCallback(
+    async (
+      snapshotOverride?: AppDatabaseSnapshot,
+      force = false,
+      teacherPatch?: {
+        teacherSessions?: number;
+        noticesPublished?: number;
+        lastReviewedBatch?: string;
+        subjectsInspected?: string[];
+      },
+    ) => {
+      const firestore = getMobileFirestore();
+      if (!firestore || !authUser || !isOnline) return;
+      const now = Date.now();
+      if (!force && now - lastTelemetryPushRef.current < 15_000) return;
+      lastTelemetryPushRef.current = now;
+      try {
+        const myNoticesCount = classNotices.filter((n) => n.authorUid === authUser.uid).length;
+        const summary = computeStudentTelemetrySummary(
+          snapshotOverride ?? db,
+          {
+            uid: authUser.uid,
+            email: authUser.email,
+            displayName: authUser.displayName,
+            role: userRole,
+            batch: meta.selectedBatch,
+            platform: platformTag,
+            appVersion: APP_VERSION,
+            totalCatalogVideos: TOPIC_VIDEOS.length,
+            teacherStats: {
+              teacherSessions: teacherPatch?.teacherSessions ?? teacherSessionsCount,
+              noticesPublished: teacherPatch?.noticesPublished ?? myNoticesCount,
+              lastReviewedBatch: teacherPatch?.lastReviewedBatch ?? lastReviewedBatch,
+              subjectsInspected: teacherPatch?.subjectsInspected ?? subjectsInspected,
+            },
+          },
+          now,
+        );
+        await upsertTelemetrySummary(firestore, summary);
+      } catch {
+        // tolerate offline / rules pending
+      }
+    },
+    [
+      authUser,
+      classNotices,
+      db,
+      isOnline,
+      lastReviewedBatch,
+      meta.selectedBatch,
+      platformTag,
+      subjectsInspected,
+      teacherSessionsCount,
+      userRole,
+    ],
+  );
+
+  const refreshClassNotices = useCallback(async () => {
+    const firestore = getMobileFirestore();
+    if (!firestore || !authUser || !isOnline) return;
+    try {
+      const notices = await listClassNotices(firestore);
+      setClassNotices(notices);
+      void AsyncStorage.setItem(NOTICES_KEY, JSON.stringify(notices));
+    } catch {
+      // keep cached notices
+    }
+  }, [authUser, isOnline]);
+
+  const refreshFacultyCohort = useCallback(async () => {
+    const firestore = getMobileFirestore();
+    if (!firestore || !authUser || !isOnline) return;
+    if (userRole !== 'teacher' && userRole !== 'admin') return;
+    setFacultyLoading(true);
+    try {
+      const students = await listStudentSummaries(firestore);
+      setStudentCohort(students);
+    } catch {
+      // ignore
+    } finally {
+      setFacultyLoading(false);
+    }
+  }, [authUser, isOnline, userRole]);
 
   const hydrateCloudProfile = useCallback(async (uid: string) => {
     try {
@@ -133,25 +266,69 @@ export function useMobileStore() {
     }
   }, []);
 
-  // Subscribe to Firebase Auth session & hydrate Firestore profile (fixes B1/B2 drift)
+  // Subscribe to Firebase Auth session & hydrate Firestore profile + RBAC role grant
   useEffect(() => {
     return subscribeMobileAuth((u) => {
       setAuthUser(u);
       setAuthReady(true);
       if (u) {
         void hydrateCloudProfile(u.uid);
+        const firestore = getMobileFirestore();
+        if (firestore) {
+          void fetchUserRoleGrant(firestore, u.email).then((grant) => {
+            setRoleGrant(grant);
+            if (grant?.active && grant.role === 'teacher') {
+              setViewMode('faculty');
+              setTeacherSessionsCount((c) => c + 1);
+              void recordActivityEvent(firestore, {
+                uid: u.uid,
+                email: u.email,
+                displayName: grant.displayName || u.displayName,
+                role: 'teacher',
+                eventType: 'teacher_session_start',
+                targetId: 'faculty_desk',
+                detail: 'Opened ACCI OS Faculty Desk on Mobile',
+                platform: platformTag,
+              }).catch(() => {});
+            } else {
+              setViewMode('student');
+              void recordActivityEvent(firestore, {
+                uid: u.uid,
+                email: u.email,
+                displayName: u.displayName,
+                role: grant?.active ? grant.role : 'student',
+                eventType: 'session_start',
+                targetId: 'student_workspace',
+                detail: 'Opened ACCI OS Mobile',
+                platform: platformTag,
+              }).catch(() => {});
+            }
+          });
+        }
+      } else {
+        setRoleGrant(null);
+        setViewMode('student');
+        setStudentCohort([]);
       }
     });
-  }, [hydrateCloudProfile]);
+  }, [hydrateCloudProfile, platformTag]);
 
   // Hydrate offline storage on startup & auto-upgrade bundled Semester Pack safely
   useEffect(() => {
     (async () => {
       try {
-        const [rawDb, rawMeta] = await Promise.all([
+        const [rawDb, rawMeta, rawNotices] = await Promise.all([
           AsyncStorage.getItem(DB_KEY),
           AsyncStorage.getItem(META_KEY),
+          AsyncStorage.getItem(NOTICES_KEY),
         ]);
+        if (rawNotices) {
+          try {
+            setClassNotices(JSON.parse(rawNotices) as ClassNotice[]);
+          } catch {
+            // ignore
+          }
+        }
         if (rawDb) {
           const parsed = JSON.parse(rawDb) as AppDatabaseSnapshot;
           const bundled = sem1PackRaw as unknown as SemesterPack;
@@ -202,6 +379,7 @@ export function useMobileStore() {
       db.mcqBanks,
       db.mcqQuestions,
       db.mcqAttempts,
+      db.videoProgress ?? [],
     ];
     const dirtyRows = tables.reduce((s, list) => s + list.filter((r) => r.dirty).length, 0);
     const pendingPhotos = db.attachments.filter(
@@ -241,6 +419,8 @@ export function useMobileStore() {
         mobileBlobAdapter,
       );
       setDb(nextSnapshot);
+      void publishTelemetry(nextSnapshot, true);
+      void refreshClassNotices();
       setMeta((p) => ({
         ...p,
         lastPulledSeq: summary.latestSeq,
@@ -270,10 +450,14 @@ export function useMobileStore() {
     return () => unsub();
   }, [authUser, cloudReady, syncNow]);
 
-  // Auto-sync right after sign-in + listen for remote cross-device cursor updates
+  // Auto-sync right after sign-in + load class notices + listen for remote cross-device cursor updates
   useEffect(() => {
     if (!authUser || !cloudReady || !isOnline) return;
     void syncNow();
+    void refreshClassNotices();
+    if (userRole === 'teacher' || userRole === 'admin') {
+      void refreshFacultyCohort();
+    }
     const firestore = getMobileFirestore();
     if (!firestore) return;
     return subscribeToSyncCursor(firestore, authUser.uid, meta.deviceId, (latestSeq) => {
@@ -281,7 +465,7 @@ export function useMobileStore() {
         void syncNow();
       }
     });
-  }, [authUser?.uid, cloudReady, isOnline]);
+  }, [authUser?.uid, cloudReady, isOnline, userRole]);
 
   const signIn = useCallback(
     async (email: string, password: string) => {
@@ -588,6 +772,144 @@ export function useMobileStore() {
     [meta.deviceId],
   );
 
+  const recordVideoWatchSample = useCallback(
+    (sample: {
+      topicId: string;
+      youtubeId: string;
+      currentSec: number;
+      durationSec: number;
+      deltaWatchedSec: number;
+    }) => {
+      const existing = (db.videoProgress ?? []).find((v) => v.topicId === sample.topicId);
+      const result = evaluateWatchSample(existing, {
+        ...sample,
+        deviceId: meta.deviceId,
+      });
+
+      setDb((p) => {
+        const list = p.videoProgress ?? [];
+        const hasExisting = list.some((v) => v.topicId === sample.topicId);
+        const nextVideoProgress = hasExisting
+          ? list.map((v) => (v.topicId === sample.topicId ? result.progress : v))
+          : [result.progress, ...list];
+        const nextTopics = result.justCompleted
+          ? p.topics.map((t) =>
+              t.id === sample.topicId &&
+              (t.status === 'not_started' || t.status === 'learning')
+                ? {
+                    ...t,
+                    status: 'revised' as TopicMasteryStatus,
+                    lastRevisedAt: Date.now(),
+                    updatedAt: Date.now(),
+                    deviceId: meta.deviceId,
+                    dirty: true,
+                  }
+                : t,
+            )
+          : p.topics;
+        return { ...p, videoProgress: nextVideoProgress, topics: nextTopics };
+      });
+
+      if (result.wasSkipBlocked) {
+        logBehaviorEvent(
+          'video_skip_blocked',
+          sample.topicId,
+          `Blocked forward skip attempt #${result.progress.skipAttempts}`,
+        );
+      } else if (result.justCompleted) {
+        logBehaviorEvent(
+          'video_completed',
+          sample.topicId,
+          `Completed focus lecture (${result.progress.completedPct}%)`,
+        );
+        void publishTelemetry(undefined, true);
+      }
+
+      return {
+        wasSkipBlocked: result.wasSkipBlocked,
+        snapBackSec: result.snapBackSec,
+        justCompleted: result.justCompleted,
+      };
+    },
+    [db.videoProgress, logBehaviorEvent, meta.deviceId, publishTelemetry],
+  );
+
+  const submitClassNotice = useCallback(
+    async (input: {
+      id?: string;
+      title: string;
+      body: string;
+      category: NoticeCategory;
+      targetBatch: 'ALL' | 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6';
+      subjectId: string;
+      dueDateIso?: string;
+      pinned?: boolean;
+      existingCreatedAt?: number;
+    }) => {
+      const firestore = getMobileFirestore();
+      if (!firestore || !authUser) return null;
+      const saved = await publishClassNotice(firestore, {
+        ...input,
+        authorUid: authUser.uid,
+        authorName: roleGrant?.displayName || authUser.displayName,
+        authorEmail: authUser.email,
+      });
+      setClassNotices((prev) => {
+        const next = [saved, ...prev.filter((n) => n.id !== saved.id)].sort((a, b) =>
+          a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : b.createdAt - a.createdAt,
+        );
+        void AsyncStorage.setItem(NOTICES_KEY, JSON.stringify(next));
+        return next;
+      });
+      logBehaviorEvent(
+        'teacher_notice_published',
+        saved.id,
+        `Published ${saved.category} notice (${saved.targetBatch}): ${saved.title.slice(0, 60)}`,
+      );
+      void publishTelemetry(undefined, true, {
+        noticesPublished: classNotices.filter((n) => n.authorUid === authUser.uid).length + 1,
+      });
+      return saved;
+    },
+    [authUser, classNotices, logBehaviorEvent, publishTelemetry, roleGrant?.displayName],
+  );
+
+  const removeClassNotice = useCallback(async (noticeId: string) => {
+    const firestore = getMobileFirestore();
+    if (!firestore) return;
+    await deleteClassNotice(firestore, noticeId);
+    setClassNotices((prev) => {
+      const next = prev.filter((n) => n.id !== noticeId);
+      void AsyncStorage.setItem(NOTICES_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const trackFacultyAction = useCallback(
+    (
+      eventType:
+        | 'teacher_batch_filtered'
+        | 'teacher_student_viewed'
+        | 'teacher_visual_projected',
+      targetId: string,
+      detail: string,
+      opts?: { batch?: string; subjectId?: string },
+    ) => {
+      logBehaviorEvent(eventType, targetId, detail);
+      const nextBatch = opts?.batch ?? lastReviewedBatch;
+      const nextSubs = opts?.subjectId
+        ? Array.from(new Set([...subjectsInspected, opts.subjectId])).slice(0, 12)
+        : subjectsInspected;
+      if (opts?.batch) setLastReviewedBatch(nextBatch);
+      if (opts?.subjectId) setSubjectsInspected(nextSubs);
+      void publishTelemetry(undefined, false, {
+        lastReviewedBatch: nextBatch,
+        subjectsInspected: nextSubs,
+      });
+    },
+    [lastReviewedBatch, logBehaviorEvent, publishTelemetry, subjectsInspected],
+  );
+
   const updateMeta = useCallback((patch: Partial<MobileSyncMeta>) => {
     setMeta((p) => ({ ...p, ...patch }));
   }, []);
@@ -667,5 +989,20 @@ export function useMobileStore() {
     recordCetAttempt,
     toggleBookmarkMcq,
     updateMarks,
+    recordVideoWatchSample,
+    userRole,
+    roleGrant,
+    assignedSubjects,
+    viewMode,
+    setViewMode,
+    classNotices,
+    studentCohort,
+    facultyLoading,
+    refreshClassNotices,
+    refreshFacultyCohort,
+    submitClassNotice,
+    removeClassNotice,
+    trackFacultyAction,
+    logBehaviorEvent,
   };
 }

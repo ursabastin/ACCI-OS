@@ -1,14 +1,30 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { AppDatabaseSnapshot, SyllabusTopic, TopicMasteryStatus } from '@bca/core';
+import {
+  formatDurationSeconds,
+  getVideoForTopic,
+  type AppDatabaseSnapshot,
+  type SyllabusTopic,
+  type TopicMasteryStatus,
+  type VideoProgress,
+} from '@bca/core';
 import { ProgressBar, StatusBadge, SurfaceCard, sharedStyles, type BadgeTone } from '../components/Primitives';
+import { FocusVideoPlayer } from '../components/FocusVideoPlayer';
 import { COLORS, RADIUS, TABULAR_NUMS } from '../theme/tokens';
 import { hapticLight } from '../utils/haptics';
 
 interface Props {
   db: AppDatabaseSnapshot;
+  isOnline: boolean;
   onCycleTopic: (topicId: string) => void;
+  onSampleVideoProgress: (sample: {
+    topicId: string;
+    youtubeId: string;
+    currentSec: number;
+    durationSec: number;
+    deltaWatchedSec: number;
+  }) => { wasSkipBlocked: boolean; snapBackSec: number | null; justCompleted: boolean };
 }
 
 const STATUS_META: Record<TopicMasteryStatus, { label: string; tone: BadgeTone }> = {
@@ -22,9 +38,18 @@ type ListItem =
   | { kind: 'unit'; id: string; title: string; hours: number; unitNumber: number }
   | { kind: 'topic'; id: string; topic: SyllabusTopic };
 
-export function SyllabusScreen({ db, onCycleTopic }: Props) {
+export function SyllabusScreen({ db, isOnline, onCycleTopic, onSampleVideoProgress }: Props) {
   const [selectedSubId, setSelectedSubId] = useState(db.subjects[0]?.id ?? 'sub-c');
   const [query, setQuery] = useState('');
+  const [watchingTopic, setWatchingTopic] = useState<SyllabusTopic | null>(null);
+
+  const videoProgressMap = useMemo(() => {
+    const map = new Map<string, VideoProgress>();
+    for (const vp of db.videoProgress ?? []) {
+      if (!vp.deletedAt) map.set(vp.topicId, vp);
+    }
+    return map;
+  }, [db.videoProgress]);
 
   const subject = db.subjects.find((s) => s.id === selectedSubId) ?? db.subjects[0];
   const subTopics = useMemo(
@@ -64,6 +89,8 @@ export function SyllabusScreen({ db, onCycleTopic }: Props) {
     }
     return out;
   }, [db.units, selectedSubId, subTopics, query]);
+
+  const activeVideo = watchingTopic ? getVideoForTopic(watchingTopic.id) ?? null : null;
 
   return (
     <View style={styles.root}>
@@ -156,30 +183,84 @@ export function SyllabusScreen({ db, onCycleTopic }: Props) {
           }
           const meta = STATUS_META[item.topic.status];
           const isDone = item.topic.status === 'exam_ready';
+          const vid = getVideoForTopic(item.topic.id);
+          const vp = videoProgressMap.get(item.topic.id);
+
           return (
-            <Pressable
-              onPress={() => {
-                hapticLight();
-                onCycleTopic(item.topic.id);
-              }}
-              style={({ pressed }) => [styles.topicCard, pressed && { opacity: 0.88 }]}
-            >
-              <Ionicons
-                name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
-                size={20}
-                color={isDone ? COLORS.moss : COLORS.inkSubtle}
-                style={{ marginTop: 1 }}
-              />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.topicTitle}>
-                  <Text style={styles.topicCode}>{item.topic.topicCode} </Text>
-                  {item.topic.verbatimText}
-                </Text>
-              </View>
-              <StatusBadge label={meta.label} tone={meta.tone} />
-            </Pressable>
+            <View style={styles.topicCard}>
+              <Pressable
+                onPress={() => {
+                  hapticLight();
+                  onCycleTopic(item.topic.id);
+                }}
+                style={({ pressed }) => [styles.topicTopRow, pressed && { opacity: 0.85 }]}
+              >
+                <Ionicons
+                  name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={20}
+                  color={isDone ? COLORS.moss : COLORS.inkSubtle}
+                  style={{ marginTop: 1 }}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.topicTitle}>
+                    <Text style={styles.topicCode}>{item.topic.topicCode} </Text>
+                    {item.topic.verbatimText}
+                  </Text>
+                </View>
+                <StatusBadge label={meta.label} tone={meta.tone} />
+              </Pressable>
+
+              {vid && (
+                <View style={styles.videoRow}>
+                  <Pressable
+                    onPress={() => {
+                      hapticLight();
+                      setWatchingTopic(item.topic);
+                    }}
+                    style={({ pressed }) => [
+                      styles.watchBtn,
+                      vp?.isCompleted && styles.watchBtnDone,
+                      pressed && { opacity: 0.85 },
+                    ]}
+                  >
+                    <Ionicons
+                      name={vp?.isCompleted ? 'checkmark-circle-outline' : 'play-circle-outline'}
+                      size={14}
+                      color={vp?.isCompleted ? COLORS.moss : '#FFFFFF'}
+                    />
+                    <Text
+                      style={[
+                        styles.watchBtnText,
+                        vp?.isCompleted && styles.watchBtnTextDone,
+                      ]}
+                    >
+                      {vp?.isCompleted
+                        ? 'Watched ✓'
+                        : vp && vp.completedPct > 0
+                          ? `Resume ${vp.completedPct}%`
+                          : 'Watch Lecture'}
+                    </Text>
+                  </Pressable>
+                  <Text style={styles.videoMeta} numberOfLines={1}>
+                    {formatDurationSeconds(vid.durationSec)} • {vid.channel}
+                  </Text>
+                </View>
+              )}
+            </View>
           );
         }}
+      />
+
+      {/* Full-Screen Anti-Skip Focus Video Modal */}
+      <FocusVideoPlayer
+        visible={Boolean(watchingTopic && activeVideo)}
+        video={activeVideo}
+        topicCode={watchingTopic?.topicCode ?? ''}
+        topicTitle={watchingTopic?.verbatimText ?? ''}
+        progress={watchingTopic ? videoProgressMap.get(watchingTopic.id) : undefined}
+        isOnline={isOnline}
+        onSampleProgress={onSampleVideoProgress}
+        onClose={() => setWatchingTopic(null)}
       />
     </View>
   );
@@ -304,16 +385,18 @@ const styles = StyleSheet.create({
     ...TABULAR_NUMS,
   },
   topicCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: COLORS.border,
     paddingHorizontal: 12,
-    paddingVertical: 12,
-    minHeight: 52,
+    paddingVertical: 11,
+    gap: 9,
+  },
+  topicTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   topicCode: {
     fontWeight: '700',
@@ -324,5 +407,39 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: COLORS.inkBody,
+  },
+  videoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingLeft: 30,
+  },
+  watchBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.moss,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  watchBtnDone: {
+    backgroundColor: COLORS.mossBg,
+    borderWidth: 1,
+    borderColor: '#C7DBC9',
+  },
+  watchBtnText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  watchBtnTextDone: {
+    color: COLORS.moss,
+  },
+  videoMeta: {
+    flex: 1,
+    fontSize: 11,
+    color: COLORS.inkMuted,
+    ...TABULAR_NUMS,
   },
 });

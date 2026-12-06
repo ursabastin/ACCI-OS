@@ -275,6 +275,153 @@ export interface SyncState {
   lastError: string | null;
 }
 
+export type UserRole = 'student' | 'teacher' | 'admin';
+
+export interface TopicVideoMeta {
+  topicId: string;
+  subjectId: string;
+  unitId: string;
+  youtubeId: string;
+  title: string;
+  channel: string;
+  durationSec: number;
+  language: 'English' | 'Hinglish';
+  verifiedEmbeddable: boolean;
+}
+
+export interface VideoProgress extends SyncableRecord {
+  topicId: string;
+  youtubeId: string;
+  watchedSeconds: number;
+  maxReachedSec: number;
+  durationSec: number;
+  completedPct: number; // 0..100
+  isCompleted: boolean;
+  skipAttempts: number;
+  lastWatchedAt: number;
+}
+
+export interface RoleGrant {
+  email: string; // lowercase email (Firestore doc ID)
+  role: UserRole;
+  displayName: string;
+  department?: string;
+  assignedSubjects: string[]; // subjectIds or ['ALL']
+  active: boolean;
+  grantedBy: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SubjectTelemetryStat {
+  subjectId: string;
+  courseCode: string;
+  shortName: string;
+  topicsTotal: number;
+  topicsDone: number;
+  labsTotal: number;
+  labsSigned: number;
+  mcqAttempted: number;
+  mcqAccuracyPct: number;
+  videosTotal: number;
+  videosCompleted: number;
+  theoryTotal50: number;
+  practicalTotal50: number | null;
+}
+
+export interface TelemetrySummary {
+  uid: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  batch: 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6';
+  platform: 'windows' | 'android' | 'ios' | 'web';
+  appVersion: string;
+  lastActiveAt: number;
+  updatedAt: number;
+  projectedSgpa: number;
+  overallPct: number;
+  topicsTotal: number;
+  topicsCompleted: number;
+  topicsLearning: number;
+  labsTotal: number;
+  labsSigned: number;
+  labsExecuted: number;
+  mcqAttemptsCount: number;
+  mcqQuestionsAnswered: number;
+  mcqAvgAccuracyPct: number;
+  videosTotal: number;
+  videosCompleted: number;
+  totalWatchMinutes: number;
+  totalSkipAttempts: number;
+  ptAttended: number;
+  ptMissed: number;
+  ptAtRisk: boolean;
+  iksPct: number;
+  subjectBreakdown: SubjectTelemetryStat[];
+  teacherSessions: number;
+  noticesPublished: number;
+  lastReviewedBatch: string;
+  subjectsInspected: string[];
+}
+
+export type ActivityEventType =
+  | 'session_start'
+  | 'sync_completed'
+  | 'video_progress'
+  | 'video_completed'
+  | 'video_skip_blocked'
+  | 'mcq_submitted'
+  | 'lab_updated'
+  | 'teacher_session_start'
+  | 'teacher_batch_filtered'
+  | 'teacher_student_viewed'
+  | 'teacher_notice_published'
+  | 'teacher_visual_projected'
+  | 'admin_grant_updated';
+
+export interface ActivityEvent {
+  id: string;
+  uid: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  eventType: ActivityEventType;
+  targetId: string;
+  detail: string;
+  platform: 'windows' | 'android' | 'ios' | 'web';
+  createdAt: number;
+}
+
+export type NoticeCategory = 'viva' | 'lab' | 'test' | 'exam' | 'pe' | 'general';
+
+export interface ClassNotice {
+  id: string;
+  title: string;
+  body: string;
+  category: NoticeCategory;
+  targetBatch: 'ALL' | 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6';
+  subjectId: string; // 'ALL' or subjectId
+  dueDateIso: string;
+  pinned: boolean;
+  authorUid: string;
+  authorName: string;
+  authorEmail: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface WorkbookErrataItem {
+  id: string;
+  subjectId: string;
+  labId: string;
+  assignmentNo: number;
+  workbookRef: string;
+  severity: 'high' | 'medium' | 'info';
+  printedIssue: string;
+  correctedGuidance: string;
+}
+
 export interface AppDatabaseSnapshot {
   semesters: Semester[];
   subjects: Subject[];
@@ -290,6 +437,7 @@ export interface AppDatabaseSnapshot {
   mcqBanks: McqBank[];
   mcqQuestions: McqQuestion[];
   mcqAttempts: McqAttempt[];
+  videoProgress: VideoProgress[];
 }
 
 export interface SemesterPack {

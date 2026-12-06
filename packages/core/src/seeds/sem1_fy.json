@@ -1,5 +1,5 @@
 {
-  "packVersion": "1.4.0-sem1",
+  "packVersion": "1.5.0-sem1",
   "degreeTrack": "BCA_SCIENCE_3YR",
   "semester": {
     "id": "sem-fy-1",
@@ -8,7 +8,7 @@
     "academicYear": "2026-27",
     "title": "FY BCA (Science) — Semester I",
     "isActive": true,
-    "packVersion": "1.4.0-sem1",
+    "packVersion": "1.5.0-sem1",
     "updatedAt": 1796220000000,
     "deviceId": "seed-pack-v1",
     "deletedAt": null
@@ -2480,7 +2480,7 @@
       "id": "sub-web-lab-08",
       "subjectId": "sub-web",
       "assignmentNo": 8,
-      "title": "Jquery",
+      "title": "jQuery Basics & DOM Selectors",
       "workbookRef": "SEC-101-CA Official LabBook",
       "marksScored": null,
       "maxMarks": 5,
@@ -2701,7 +2701,7 @@
       "id": "sub-elec-lab-07",
       "subjectId": "sub-elec",
       "assignmentNo": 7,
-      "title": "Study of BCD to Seven Segment Display using IC 74138 and 7447.",
+      "title": "BCD to 7-Segment Display using IC 7447 (Workbook notes IC 74138)",
       "workbookRef": "ELC-114-PR Official Workbook",
       "marksScored": null,
       "maxMarks": 5,
@@ -2719,6 +2719,10 @@
         {
           "q": "Difference between Common Anode and Common Cathode 7-segment display?",
           "a": "Common Anode connects all LED anodes to +5V (active-low turns segments ON); Common Cathode connects cathodes to GND (active-high)."
+        },
+        {
+          "q": "Workbook Clarification: What is the difference between IC 7447 and IC 74138?",
+          "a": "IC 7447 is the BCD-to-7-Segment Decoder/Driver (active-low outputs for Common Anode display), while IC 74138 is a 3-to-8 line binary decoder used separately for demultiplexing."
         }
       ],
       "codeOrNotes": "",
@@ -2977,7 +2981,7 @@
       "id": "sub-math-lab-08",
       "subjectId": "sub-math",
       "assignmentNo": 8,
-      "title": "BFS.",
+      "title": "BFS — Breadth-First Search (Index #8; printed p.20 swaps #8/#9)",
       "workbookRef": "MTC-112-PR Official Workbook",
       "marksScored": null,
       "maxMarks": 5,
@@ -2991,6 +2995,10 @@
         {
           "q": "Key property of a BFS tree on an unweighted graph?",
           "a": "Finds the shortest path (fewest edges) from the starting vertex to every reachable vertex."
+        },
+        {
+          "q": "Workbook Errata: Why do pages 19-20 show DFS as #8 and BFS as #9?",
+          "a": "The MTC-112-PR printed workbook swaps #8 and #9 between the Index and pages 19-20. BFS always uses a Queue (FIFO) and explores level by level; confirm numbering with your batch teacher."
         }
       ],
       "codeOrNotes": "",
@@ -3006,7 +3014,7 @@
       "id": "sub-math-lab-09",
       "subjectId": "sub-math",
       "assignmentNo": 9,
-      "title": "DFS.",
+      "title": "DFS — Depth-First Search (Index #9; printed p.19 swaps #8/#9)",
       "workbookRef": "MTC-112-PR Official Workbook",
       "marksScored": null,
       "maxMarks": 5,

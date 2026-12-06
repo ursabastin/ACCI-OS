@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import sem1Pack from '../seeds/sem1_fy.json';
 import {
+  TOPIC_VIDEOS,
   VISUAL_MANIFEST,
+  WORKBOOK_ERRATA,
   buildCetAnalytics,
   computeAttendanceStats,
   computePtAttendanceStats,
   computeSemesterSgpa,
+  computeStudentTelemetrySummary,
   computeWorkbookScaledScore,
   createCetAttempt,
   createEmptySnapshot,
+  evaluateWatchSample,
   getQuestionsForBank,
+  getVideoForTopic,
   getVisualById,
   importSemesterPack,
   parseVisualUri,
@@ -139,11 +144,90 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
       ),
     };
     const upgraded = importSemesterPack(legacySnap, pack);
-    expect(upgraded.semesters[0].packVersion).toBe('1.4.0-sem1');
+    expect(upgraded.semesters[0].packVersion).toBe('1.5.0-sem1');
     expect(upgraded.notes.length).toBe(34);
     expect(upgraded.mcqBanks.length).toBe(50);
     expect(upgraded.mcqBanks.some((b) => b.id === 'bank-sem1-cet-100')).toBe(false);
     expect(upgraded.assessments.find((a) => a.id === 'sub-c-see')?.scoredMarks).toBe(24);
+    expect(upgraded.videoProgress).toEqual([]);
+  });
+
+  it('maps all 110 academic topics to verified embeddable YouTube lectures and enforces Anti-Skip guard + telemetry rollup', () => {
+    const snap = importSemesterPack(createEmptySnapshot(), sem1Pack as unknown as SemesterPack);
+    const academicTopics = snap.topics.filter((t) => t.subjectId !== 'sub-pt');
+    expect(academicTopics.length).toBe(110);
+    expect(TOPIC_VIDEOS.length).toBe(110);
+    for (const t of academicTopics) {
+      const v = getVideoForTopic(t.id);
+      expect(v).toBeDefined();
+      expect(v?.verifiedEmbeddable).toBe(true);
+      expect(v?.youtubeId.length).toBeGreaterThanOrEqual(8);
+    }
+    expect(WORKBOOK_ERRATA.length).toBeGreaterThanOrEqual(5);
+
+    // Anti-Skip Forward Guard test
+    const first = evaluateWatchSample(undefined, {
+      topicId: 'sub-c-t-1-1',
+      youtubeId: getVideoForTopic('sub-c-t-1-1')!.youtubeId,
+      currentSec: 2,
+      durationSec: 100,
+      deltaWatchedSec: 2,
+      deviceId: 'win-test',
+      nowMs: 1000,
+    });
+    expect(first.wasSkipBlocked).toBe(false);
+    expect(first.progress.maxReachedSec).toBe(2);
+
+    // Jumping ahead to 60s must be blocked & snapped back to 2s
+    const skipAttempt = evaluateWatchSample(first.progress, {
+      topicId: 'sub-c-t-1-1',
+      youtubeId: first.progress.youtubeId,
+      currentSec: 60,
+      durationSec: 100,
+      deltaWatchedSec: 0,
+      deviceId: 'win-test',
+      nowMs: 2000,
+    });
+    expect(skipAttempt.wasSkipBlocked).toBe(true);
+    expect(skipAttempt.snapBackSec).toBe(2);
+    expect(skipAttempt.progress.skipAttempts).toBe(1);
+
+    // Reaching 85% legitimately completes the focus lecture
+    let cur = skipAttempt.progress;
+    for (let sec = 4; sec <= 86; sec += 2) {
+      cur = evaluateWatchSample(cur, {
+        topicId: 'sub-c-t-1-1',
+        youtubeId: cur.youtubeId,
+        currentSec: sec,
+        durationSec: 100,
+        deltaWatchedSec: 2,
+        deviceId: 'win-test',
+        nowMs: 2000 + sec * 1000,
+      }).progress;
+    }
+    expect(cur.isCompleted).toBe(true);
+    expect(cur.completedPct).toBeGreaterThanOrEqual(85);
+
+    // Telemetry Rollup Summary check
+    const snapWithVideo: AppDatabaseSnapshot = {
+      ...snap,
+      videoProgress: [cur],
+    };
+    const rollup = computeStudentTelemetrySummary(snapWithVideo, {
+      uid: 'uid-123',
+      email: 'student@garware.edu',
+      displayName: 'Test Student',
+      role: 'student',
+      batch: 'B2',
+      platform: 'windows',
+      appVersion: '1.5.0',
+      totalCatalogVideos: TOPIC_VIDEOS.length,
+    });
+    expect(rollup.videosTotal).toBe(110);
+    expect(rollup.videosCompleted).toBe(1);
+    expect(rollup.totalSkipAttempts).toBe(1);
+    expect(rollup.batch).toBe('B2');
+    expect(rollup.subjectBreakdown.length).toBe(8);
   });
 
   it('rejects 4th year honours packs (strictly 3-year Sem 1..6)', () => {

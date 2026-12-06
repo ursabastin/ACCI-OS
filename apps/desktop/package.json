@@ -1,6 +1,6 @@
 {
   "name": "@bca/desktop",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Offline-first dual-sync FY BCA (Science) Academic Command Center for Windows",
   "author": "BCA Student",
   "private": true,

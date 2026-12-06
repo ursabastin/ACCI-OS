@@ -7,8 +7,9 @@
 **Offline-First Academic Operating System for Windows & Android**  
 Built for the **3-Year B.C.A. (Science)** Degree — **MES Abasaheb Garware College, Pune** *(Semesters 1–6)*
 
-[![Version](https://img.shields.io/badge/release-v1.4.0-2D4F38?style=for-the-badge)](https://github.com/ursabastin/ACCI-OS/releases)
+[![Version](https://img.shields.io/badge/release-v1.5.0-2D4F38?style=for-the-badge)](https://github.com/ursabastin/ACCI-OS/releases)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20.exe%20%7C%20Android%20.apk-B2542D?style=for-the-badge)](#build--packaging)
+[![Focus Lectures](https://img.shields.io/badge/focus%20lectures-110%20Verified-1E3A4C?style=for-the-badge)](#v150-focus-lectures-faculty-desk--acci-os-pulse)
 [![Offline Visuals](https://img.shields.io/badge/offline%20visuals-151%20WebP-9A6B16?style=for-the-badge)](#visual-learning-engine-151-offline-visuals)
 [![Question Bank](https://img.shields.io/badge/verified%20MCQs-1%2C040%20%2850%20Mocks%29-365369?style=for-the-badge)](#semester-i-complete-curriculum-coverage)
 [![Cloud Sync](https://img.shields.io/badge/sync-Firebase%20Spark%20%28%240%2Fmo%29-2D4F38?style=for-the-badge)](#architecture--offline-first-dual-sync)
@@ -26,6 +27,27 @@ College life happens offline — in classrooms without signal, in afternoon prac
 - **100% Offline-First:** Every note, diagram, photograph, lab workbook, viva Q&A, SGPA simulator, and 4-option mock test works with zero internet.
 - **Private Cross-Device Sync (`$0` Firebase Spark):** Sign in once on Windows & Android — notes, compressed whiteboard/workbook photos, marks, P.E. attendance, and your practical batch (`B1`–`B6`) stay identical automatically.
 - **Visual-First Memory Architecture:** Built for visual, place-, and emotion-anchored learning — **151 bundled offline WebP diagrams & real-world photographs** embedded directly inside notes, lab workbooks, and questions.
+
+---
+
+## `v1.5.0` — Focus Lectures, Faculty Desk & ACCI OS Pulse
+
+- **110 Verified In-App Focus Video Lectures (`0` broken / `0` server storage):** Every Semester I academic topic across all 7 graded subjects maps to an oEmbed-verified YouTube lecture played directly inside ACCI OS (`youtube-nocookie.com` IFrame API on Windows + `react-native-webview` on Android) with **Anti-Skip Forward Guard** (rewind anytime, fast-forward locked until watched, auto-marks `Revised` at `>= 85%`) and a **Unified Offline Logo Card** when offline.
+- **Role-Based `ACCI OS • Faculty Desk` Shell (`#1E3A4C` Deep Academic Slate + `#9A6B16` Brass):** Allowlisted faculty sign into the same app and enter a dedicated 5-module Faculty workspace (**Class Pulse**, **Students & Batches B1–B6**, **Teaching & Labs + Verified Printed Workbook Errata**, **Official Class Notices & Deadlines**, and **Classroom Projector Curriculum Mode**) with zero access to private student notes or photos.
+- **Standalone Founder Analytics App (`apps/admin-analytics` — `ACCI OS Pulse`):** Separate Windows-only Electron app locked strictly to `role_grants/{email}.role == 'admin'` with real-time division KPIs, student & teacher activity logs, 1-click teacher approval/revocation, notice moderation, and CSV/JSON export.
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/v15_desktop_video_online.png" alt="Desktop Focus Video Player with Anti-Skip Toast" />
+      <p align="center"><sub><b>In-App Focus Video Player (Desktop)</b> — Anti-Skip progress bar with live guard toast, <code>−10s</code> rewind & speed controls.</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/v15_admin_pulse_login.png" alt="Standalone ACCI OS Pulse Founder Login" />
+      <p align="center"><sub><b>ACCI OS Pulse (Standalone Windows App)</b> — Founder-only analytics & teacher access management console.</sub></p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -232,9 +254,10 @@ npm run dev:desktop       # Launches Desktop Vite dev server
 
 ### 4. Build & Packaging
 
-**Windows Installers (`Setup.exe` & `Portable.exe`):**
+**Windows Installers (`ACCI OS` & Standalone `ACCI OS Pulse`):**
 ```powershell
 npm run dist:win --workspace=@bca/desktop
+npm run dist:admin
 ```
 
 **Android Release APK (`arm64-v8a` + `armeabi-v7a`):**
@@ -248,6 +271,6 @@ subst B: /D
 
 ---
 
-## Roadmap (`v1.5.0+`)
+## Roadmap (`v1.6.0+`)
 - **Semester 2–6 Official JSON Packs:** Drop-in pluggable packs for FY Sem II through TY Sem VI (strictly 3-Year B.C.A. Science) preserving all previous semesters untouched.
 - **Custom Flashcard & Weak-Topic Revision Decks:** Auto-generated spaced-repetition decks from missed 4-option mock questions and low-confidence syllabus topics.

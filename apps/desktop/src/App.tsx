@@ -21,6 +21,7 @@ import { SyncCenterView } from './components/SyncCenterView';
 import { CommandPalette } from './components/ui/CommandPalette';
 import { LaunchSplash } from './components/LaunchSplash';
 import { AuthGate } from './components/AuthGate';
+import { FacultyAppShell } from './components/faculty/FacultyAppShell';
 
 const NAV_GROUPS = [
   {
@@ -90,6 +91,41 @@ export default function App() {
           onSignIn={store.signIn}
           onSignUp={store.signUp}
           onSendReset={store.sendReset}
+        />
+      </>
+    );
+  }
+
+  // Dedicated Role-Based Teacher Shell (ACCI OS • Faculty Desk)
+  if (
+    store.authUser &&
+    (store.userRole === 'teacher' ||
+      (store.userRole === 'admin' && store.viewMode === 'faculty'))
+  ) {
+    return (
+      <>
+        {store.meta.showLaunchSplash !== false && <LaunchSplash />}
+        <FacultyAppShell
+          db={store.db}
+          authUser={store.authUser}
+          roleGrant={store.roleGrant}
+          isOnline={store.isOnline}
+          isAdminPreview={store.userRole === 'admin'}
+          studentCohort={store.studentCohort}
+          facultyLoading={store.facultyLoading}
+          classNotices={store.classNotices}
+          onRefresh={() => {
+            void store.refreshFacultyCohort();
+            void store.refreshClassNotices();
+          }}
+          onPublishNotice={store.submitClassNotice}
+          onDeleteNotice={store.removeClassNotice}
+          onTrackFacultyAction={store.trackFacultyAction}
+          onExitFacultyPreview={
+            store.userRole === 'admin' ? () => store.setViewMode('student') : undefined
+          }
+          onSendReset={store.sendReset}
+          onSignOut={store.signOut}
         />
       </>
     );
@@ -189,6 +225,17 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {store.userRole === 'admin' && (
+              <button
+                onClick={() => {
+                  store.setViewMode('faculty');
+                  void store.refreshFacultyCohort();
+                }}
+                className="rounded-lg border border-[#D4DFEA] bg-[#EDF3F7] px-3 py-1.5 text-xs font-semibold text-[#1E3A4C] hover:bg-[#DCE9F1]"
+              >
+                Faculty Desk
+              </button>
+            )}
             <button
               onClick={() => setPaletteOpen(true)}
               className="inline-flex items-center gap-2 rounded-lg border border-[#E6E1D6] bg-white px-3 py-1.5 text-xs text-[#78716C] shadow-[0_1px_1px_rgba(28,25,23,0.03)] transition hover:border-[#D6CFC2] hover:text-[#1C1917]"
@@ -236,6 +283,7 @@ export default function App() {
               targetSgpa={store.meta.targetSgpa || 9.0}
               pendingRows={store.pendingCounts.dirtyRows}
               pendingPhotos={store.pendingCounts.pendingPhotos}
+              classNotices={store.classNotices}
               onNavigate={setTab}
               onSyncNow={() => void store.syncNow()}
               onUpdatePortal={(id, lessons) => store.updatePortalLessons(id, lessons)}
@@ -244,7 +292,12 @@ export default function App() {
             />
           )}
           {tab === 'syllabus' && (
-            <SyllabusView db={store.db} onUpdateTopic={store.updateTopicStatus} />
+            <SyllabusView
+              db={store.db}
+              isOnline={store.isOnline}
+              onUpdateTopic={store.updateTopicStatus}
+              onSampleVideoProgress={store.recordVideoWatchSample}
+            />
           )}
           {tab === 'labs' && (
             <LabsVivaView

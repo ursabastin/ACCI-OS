@@ -11,6 +11,7 @@ import { LabsScreen } from './src/screens/LabsScreen';
 import { NotesSyncScreen } from './src/screens/NotesSyncScreen';
 import { LaunchSplash } from './src/components/LaunchSplash';
 import { AuthGate } from './src/components/AuthGate';
+import { FacultyAppShell } from './src/components/faculty/FacultyAppShell';
 import { COLORS, RADIUS, TABULAR_NUMS } from './src/theme/tokens';
 import { hapticLight } from './src/utils/haptics';
 
@@ -78,6 +79,39 @@ function AppShell() {
     );
   }
 
+  if (
+    store.authUser &&
+    (store.userRole === 'teacher' ||
+      (store.userRole === 'admin' && store.viewMode === 'faculty'))
+  ) {
+    return (
+      <View style={styles.root}>
+        <FacultyAppShell
+          db={store.db}
+          authUser={store.authUser}
+          roleGrant={store.roleGrant}
+          isOnline={store.isOnline}
+          isAdminPreview={store.userRole === 'admin'}
+          studentCohort={store.studentCohort}
+          facultyLoading={store.facultyLoading}
+          classNotices={store.classNotices}
+          onRefresh={() => {
+            void store.refreshFacultyCohort();
+            void store.refreshClassNotices();
+          }}
+          onPublishNotice={store.submitClassNotice}
+          onDeleteNotice={store.removeClassNotice}
+          onTrackFacultyAction={store.trackFacultyAction}
+          onExitFacultyPreview={
+            store.userRole === 'admin' ? () => store.setViewMode('student') : undefined
+          }
+          onSignOut={store.signOut}
+        />
+        {store.meta.showLaunchSplash !== false && <LaunchSplash />}
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar style="dark" backgroundColor={COLORS.rail} />
@@ -137,6 +171,7 @@ function AppShell() {
             isSyncing={store.isSyncing}
             pendingRows={store.pendingCounts.dirtyRows}
             pendingPhotos={store.pendingCounts.pendingPhotos}
+            classNotices={store.classNotices}
             onRefreshSync={() => void store.syncNow()}
             onLogAttendance={store.logAttendance}
             onUndoPtAttendance={store.undoLastPtAttendance}
@@ -150,7 +185,12 @@ function AppShell() {
         )}
 
         {tab === 'syllabus' && (
-          <SyllabusScreen db={store.db} onCycleTopic={store.cycleTopicStatus} />
+          <SyllabusScreen
+            db={store.db}
+            isOnline={store.isOnline}
+            onCycleTopic={store.cycleTopicStatus}
+            onSampleVideoProgress={store.recordVideoWatchSample}
+          />
         )}
 
         {tab === 'cet' && (

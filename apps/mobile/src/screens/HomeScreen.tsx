@@ -6,6 +6,7 @@ import {
   computeSemesterSgpa,
   type AppDatabaseSnapshot,
   type AttendanceStatus,
+  type ClassNotice,
 } from '@bca/core';
 import {
   PrimaryButton,
@@ -23,6 +24,7 @@ interface Props {
   isSyncing: boolean;
   pendingRows: number;
   pendingPhotos: number;
+  classNotices?: ClassNotice[];
   onRefreshSync: () => void;
   onLogAttendance: (subjectId: string, slotType: 'lecture' | 'practical' | 'pt', status: AttendanceStatus) => void;
   onUndoPtAttendance: () => void;
@@ -39,6 +41,7 @@ export function HomeScreen({
   isSyncing,
   pendingRows,
   pendingPhotos,
+  classNotices = [],
   onRefreshSync,
   onLogAttendance,
   onUndoPtAttendance,
@@ -79,6 +82,10 @@ export function HomeScreen({
 
   const totalSolved = db.mcqQuestions.reduce((s, q) => s + q.timesSeen, 0);
 
+  const relevantNotices = classNotices
+    .filter((n) => n.targetBatch === 'ALL' || n.targetBatch === selectedBatch)
+    .slice(0, 2);
+
   return (
     <ScrollView
       style={styles.scroll}
@@ -93,6 +100,39 @@ export function HomeScreen({
       }
       showsVerticalScrollIndicator={false}
     >
+      {relevantNotices.length > 0 && (
+        <SurfaceCard style={{ backgroundColor: '#F4F8FB', borderColor: '#D4DFEA', gap: 8 }}>
+          <View style={styles.rowInline}>
+            <Ionicons name="megaphone-outline" size={15} color="#1E3A4C" />
+            <Text style={[sharedStyles.eyebrow, { color: '#1E3A4C' }]}>
+              Official Faculty Notices
+            </Text>
+          </View>
+          {relevantNotices.map((n) => (
+            <View
+              key={n.id}
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: '#DCE6EE',
+                padding: 10,
+                gap: 3,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '700', color: COLORS.ink }}>{n.title}</Text>
+              <Text style={{ fontSize: 11, color: COLORS.inkSecondary, lineHeight: 16 }}>
+                {n.body}
+              </Text>
+              <Text style={{ fontSize: 10, color: COLORS.inkMuted }}>
+                {n.category.toUpperCase()} • {n.authorName}
+                {n.dueDateIso ? ` • Due ${n.dueDateIso}` : ''}
+              </Text>
+            </View>
+          ))}
+        </SurfaceCard>
+      )}
+
       {/* Row 1: Strict 2x2 Symmetrical KPI Grid */}
       <View style={styles.kpiGrid}>
         <Pressable

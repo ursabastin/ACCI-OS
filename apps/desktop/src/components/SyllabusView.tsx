@@ -1,11 +1,27 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Circle, Search, Star } from 'lucide-react';
-import type { AppDatabaseSnapshot, SyllabusTopic, TopicMasteryStatus } from '@bca/core';
+import { BookOpen, CheckCircle2, Circle, PlayCircle, Search, Star } from 'lucide-react';
+import {
+  formatDurationSeconds,
+  getVideoForTopic,
+  type AppDatabaseSnapshot,
+  type SyllabusTopic,
+  type TopicMasteryStatus,
+  type VideoProgress,
+} from '@bca/core';
 import { SectionHeader, StatusBadge, SurfaceCard, type BadgeTone } from './ui/Primitives';
+import { FocusVideoPlayer } from './FocusVideoPlayer';
 
 interface Props {
   db: AppDatabaseSnapshot;
+  isOnline: boolean;
   onUpdateTopic: (id: string, status: TopicMasteryStatus, confidence?: 1 | 2 | 3 | 4 | 5) => void;
+  onSampleVideoProgress: (sample: {
+    topicId: string;
+    youtubeId: string;
+    currentSec: number;
+    durationSec: number;
+    deltaWatchedSec: number;
+  }) => { wasSkipBlocked: boolean; snapBackSec: number | null; justCompleted: boolean };
 }
 
 const STATUS_META: Record<TopicMasteryStatus, { label: string; tone: BadgeTone }> = {
@@ -16,12 +32,21 @@ const STATUS_META: Record<TopicMasteryStatus, { label: string; tone: BadgeTone }
 };
 const STATUS_ORDER: TopicMasteryStatus[] = ['not_started', 'learning', 'revised', 'exam_ready'];
 
-export function SyllabusView({ db, onUpdateTopic }: Props) {
+export function SyllabusView({ db, isOnline, onUpdateTopic, onSampleVideoProgress }: Props) {
   const [selectedSubjectId, setSelectedSubjectId] = useState(db.subjects[0]?.id ?? '');
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
+  const [watchingTopicId, setWatchingTopicId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
   const selectedSubject = db.subjects.find((s) => s.id === selectedSubjectId) ?? db.subjects[0];
+
+  const videoProgressMap = useMemo(() => {
+    const map = new Map<string, VideoProgress>();
+    for (const vp of db.videoProgress ?? []) {
+      if (!vp.deletedAt) map.set(vp.topicId, vp);
+    }
+    return map;
+  }, [db.videoProgress]);
 
   const subjectUnits = useMemo(
     () =>
@@ -44,6 +69,13 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
   const activeTopic: SyllabusTopic | null =
     db.topics.find((t) => t.id === selectedTopicId) ?? subjectTopics[0] ?? null;
 
+  const watchingTopic: SyllabusTopic | null = watchingTopicId
+    ? db.topics.find((t) => t.id === watchingTopicId) ?? null
+    : null;
+  const watchingVideo = watchingTopic ? getVideoForTopic(watchingTopic.id) : undefined;
+  const activeTopicVideo = activeTopic ? getVideoForTopic(activeTopic.id) : undefined;
+  const activeTopicProgress = activeTopic ? videoProgressMap.get(activeTopic.id) : undefined;
+
   const relatedMcqs = useMemo(
     () =>
       activeTopic
@@ -63,7 +95,7 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
       {/* Column 1 (3 cols): Clean Subject Rail */}
       <SurfaceCard padded={false} className="overflow-hidden lg:col-span-3">
         <div className="border-b border-[#EFECE4] bg-[#FAF8F4] px-4 py-3">
@@ -83,6 +115,7 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
                 onClick={() => {
                   setSelectedSubjectId(sub.id);
                   setSelectedTopicId(null);
+                  setWatchingTopicId(null);
                 }}
                 className={`w-full px-4 py-3 text-left transition ${
                   active
@@ -112,7 +145,7 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
         </div>
       </SurfaceCard>
 
-      {/* Column 2 (6 cols): Verbatim Units & Topics Table */}
+      {/* Column 2 (6 cols): Inline Focus Lecture Player + Verbatim Units & Topics Table */}
       <div className="space-y-4 lg:col-span-6">
         {selectedSubject && (
           <SurfaceCard>
@@ -147,6 +180,19 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
           </SurfaceCard>
         )}
 
+        {/* Active In-App Focus Video Player (Anti-Skip + Unified Offline Logo Card) */}
+        {watchingTopic && watchingVideo && (
+          <FocusVideoPlayer
+            video={watchingVideo}
+            topicCode={watchingTopic.topicCode}
+            topicTitle={watchingTopic.verbatimText}
+            progress={videoProgressMap.get(watchingTopic.id)}
+            isOnline={isOnline}
+            onSampleProgress={onSampleVideoProgress}
+            onClose={() => setWatchingTopicId(null)}
+          />
+        )}
+
         {subjectUnits.map((unit) => {
           const unitTopics = subjectTopics.filter((t) => t.unitId === unit.id);
           if (query && unitTopics.length === 0) return null;
@@ -165,6 +211,10 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
                   const st = STATUS_META[topic.status];
                   const next = STATUS_ORDER[(STATUS_ORDER.indexOf(topic.status) + 1) % STATUS_ORDER.length];
                   const isSel = activeTopic?.id === topic.id;
+                  const vid = getVideoForTopic(topic.id);
+                  const vp = videoProgressMap.get(topic.id);
+                  const isWatching = watchingTopicId === topic.id;
+
                   return (
                     <div
                       key={topic.id}
@@ -173,18 +223,53 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
                         isSel ? 'bg-[#EBF2ED]/45' : 'hover:bg-[#FAF8F4]'
                       }`}
                     >
-                      <div className="flex items-start gap-2.5">
+                      <div className="flex min-w-0 flex-1 items-start gap-2.5">
                         {topic.status === 'exam_ready' ? (
                           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2D4F38]" />
                         ) : (
                           <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#D6CFC2]" />
                         )}
-                        <p className="text-sm leading-snug text-[#292524]">
-                          <span className="mr-2 font-mono text-xs font-semibold text-[#2D4F38]">
-                            {topic.topicCode}
-                          </span>
-                          {topic.verbatimText}
-                        </p>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm leading-snug text-[#292524]">
+                            <span className="mr-2 font-mono text-xs font-semibold text-[#2D4F38]">
+                              {topic.topicCode}
+                            </span>
+                            {topic.verbatimText}
+                          </p>
+                          {vid && (
+                            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedTopicId(topic.id);
+                                  setWatchingTopicId(isWatching ? null : topic.id);
+                                }}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition ${
+                                  isWatching
+                                    ? 'border-[#2D4F38] bg-[#2D4F38] text-white'
+                                    : vp?.isCompleted
+                                      ? 'border-[#C7DBC9] bg-[#EBF2ED] text-[#2D4F38]'
+                                      : 'border-[#E6E1D6] bg-white text-[#292524] hover:border-[#2D4F38] hover:text-[#2D4F38]'
+                                }`}
+                              >
+                                <PlayCircle className="h-3 w-3" />
+                                <span>
+                                  {isWatching
+                                    ? 'Playing'
+                                    : vp?.isCompleted
+                                      ? 'Watched ✓'
+                                      : vp && vp.completedPct > 0
+                                        ? `Resume ${vp.completedPct}%`
+                                        : 'Watch Lecture'}
+                                </span>
+                              </button>
+                              <span className="font-mono text-[10px] text-[#78716C] tabular-nums">
+                                {formatDurationSeconds(vid.durationSec)} • {vid.channel}
+                              </span>
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <button
                         onClick={(e) => {
@@ -209,7 +294,7 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
       <SurfaceCard className="sticky top-20 space-y-5 lg:col-span-3">
         <SectionHeader
           title="Topic Inspector"
-          subtitle="Mastery, confidence & linked study material"
+          subtitle="Mastery, focus lecture & linked material"
         />
         {activeTopic ? (
           <div className="space-y-4">
@@ -221,6 +306,45 @@ export function SyllabusView({ db, onUpdateTopic }: Props) {
                 {activeTopic.verbatimText}
               </p>
             </div>
+
+            {activeTopicVideo && (
+              <div className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#2D4F38]">
+                    Focus Lecture
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-[#1C1917] tabular-nums">
+                    {activeTopicProgress?.completedPct ?? 0}%
+                  </span>
+                </div>
+                <p className="mt-1 line-clamp-2 text-xs font-semibold text-[#1C1917]">
+                  {activeTopicVideo.title}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#78716C]">
+                  {activeTopicVideo.channel} • {formatDurationSeconds(activeTopicVideo.durationSec)}
+                </p>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E6E1D6]">
+                  <div
+                    className="h-full rounded-full bg-[#2D4F38] transition-all"
+                    style={{ width: `${activeTopicProgress?.completedPct ?? 0}%` }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setWatchingTopicId(activeTopic.id)}
+                  className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2D4F38] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#223D2B]"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  <span>
+                    {activeTopicProgress?.isCompleted
+                      ? 'Replay Lecture'
+                      : activeTopicProgress && activeTopicProgress.completedPct > 0
+                        ? 'Resume Focus Lecture'
+                        : 'Watch Focus Lecture'}
+                  </span>
+                </button>
+              </div>
+            )}
 
             <div>
               <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">

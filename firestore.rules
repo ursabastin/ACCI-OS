@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model
+// Assumed Data Model (ACCI OS v1.5.0)
 // ===============================================================
 //
 // Collection: users/{userId}/profile
@@ -13,12 +13,13 @@ rules_version = '2';
 //   - batch: string (required, one of 'B1'..'B6')
 //   - updatedAt: number (required, positive epoch ms)
 //   - createdAt: number (optional, positive epoch ms)
+//   - platform: string (optional, 'windows'|'android'|'ios'|'web')
 //
 // Collection: users/{userId}/sync_docs
 // Document ID: {table}__{recordId}
 // Fields:
 //   - uid: string (required, immutable, matches userId)
-//   - table: string (required, valid SyncTableKey)
+//   - table: string (required, valid SyncTableKey including 'videoProgress')
 //   - recordId: string (required, 1..128 chars)
 //   - serverSeq: number (required, positive integer/ms cursor)
 //   - updatedAt: number (required, positive epoch ms)
@@ -43,18 +44,52 @@ rules_version = '2';
 //   - lastDeviceId: string (required, 1..64 chars)
 //   - updatedAt: number (required, positive epoch ms)
 //
+// Collection: role_grants
+// Document ID: {emailLower} (lowercase email address)
+// Fields:
+//   - email: string (required, matches emailLower, valid email, <= 254 chars)
+//   - role: string (required, 'student' | 'teacher' | 'admin')
+//   - displayName: string (required, 1..80 chars)
+//   - department: string (optional, <= 80 chars)
+//   - assignedSubjects: list<string> (required, <= 12 entries)
+//   - active: bool (required)
+//   - grantedBy: string (required, valid email, <= 254 chars)
+//   - createdAt: number (required, immutable, positive epoch ms)
+//   - updatedAt: number (required, positive epoch ms)
+//
+// Collection: telemetry_summary
+// Document ID: {userId}
+// Fields:
+//   - uid, email, displayName, role, batch, platform, appVersion, lastActiveAt, updatedAt
+//   - Academic rollup numbers (SGPA, topics, labs, MCQs, videos, PT, IKS, subjectBreakdown <= 16)
+//   - Teacher engagement rollups (teacherSessions, noticesPublished, lastReviewedBatch, subjectsInspected <= 16)
+//   - Access: Owner W/R; Teacher R on student docs only; Admin R on all docs.
+//
+// Collection: activity_feed
+// Document ID: {eventId}
+// Fields:
+//   - id, uid, email, displayName, role, eventType, targetId, detail, platform, createdAt
+//   - Access: Owner create (append-only, role verified); Admin read/manage only.
+//
+// Collection: class_notices
+// Document ID: {noticeId}
+// Fields:
+//   - id, title, body, category, targetBatch, subjectId, dueDateIso, pinned,
+//     authorUid (immutable), authorName, authorEmail (immutable), createdAt (immutable), updatedAt
+//   - Access: Authenticated read; Teacher/Admin create; Author Teacher or Admin update/delete.
+//
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Default deny everything outside explicitly authorized user paths
+    // Default deny everything outside explicitly authorized paths
     match /{document=**} {
       allow read, write: if false;
     }
 
     // ---------------------------------------------------------------
-    // Helper Functions
+    // Core Auth & RBAC Helper Functions
     // ---------------------------------------------------------------
     function isAuthenticated() {
       return request.auth != null;
@@ -62,6 +97,34 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function authEmailLower() {
+      return isAuthenticated() && request.auth.token.email is string
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
+    function hasActiveRole(expectedRole) {
+      let em = authEmailLower();
+      return em != '' &&
+        exists(/databases/$(database)/documents/role_grants/$(em)) &&
+        get(/databases/$(database)/documents/role_grants/$(em)).data.active == true &&
+        get(/databases/$(database)/documents/role_grants/$(em)).data.role == expectedRole;
+    }
+
+    function isAdmin() {
+      return hasActiveRole('admin');
+    }
+
+    function isTeacher() {
+      return hasActiveRole('teacher');
+    }
+
+    function isAuthorizedRoleClaim(claimedRole) {
+      return claimedRole == 'student' ||
+        (claimedRole == 'teacher' && isTeacher()) ||
+        (claimedRole == 'admin' && isAdmin());
     }
 
     function uidMatches(userId) {
@@ -82,6 +145,14 @@ service cloud.firestore {
         email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
     }
 
+    function isValidPlatform(p) {
+      return p in ['windows', 'android', 'ios', 'web'];
+    }
+
+    function isValidBatch(b) {
+      return b in ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
+    }
+
     function isValidTable(t) {
       return t in [
         'semesters',
@@ -97,10 +168,14 @@ service cloud.firestore {
         'portalTrackers',
         'mcqBanks',
         'mcqQuestions',
-        'mcqAttempts'
+        'mcqAttempts',
+        'videoProgress'
       ];
     }
 
+    // ---------------------------------------------------------------
+    // Domain Validators (Used on BOTH create and update)
+    // ---------------------------------------------------------------
     function isValidProfile(userId) {
       let d = request.resource.data;
       return d.keys().hasAll(['uid', 'email', 'displayName', 'batch', 'updatedAt']) &&
@@ -109,7 +184,9 @@ service cloud.firestore {
         uidNotModified() &&
         isValidEmail(d.email) &&
         d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 80 &&
-        d.batch in ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'] &&
+        isValidBatch(d.batch) &&
+        (!('platform' in d) || isValidPlatform(d.platform)) &&
+        (!('createdAt' in d) || (d.createdAt is number && d.createdAt > 0)) &&
         d.updatedAt is number && d.updatedAt > 0;
     }
 
@@ -151,8 +228,147 @@ service cloud.firestore {
         d.updatedAt is number && d.updatedAt > 0;
     }
 
+    function isValidRoleGrant(emailId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['email', 'role', 'displayName', 'assignedSubjects', 'active', 'grantedBy', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['email', 'role', 'displayName', 'department', 'assignedSubjects', 'active', 'grantedBy', 'createdAt', 'updatedAt']) &&
+        isValidEmail(d.email) &&
+        d.email == emailId &&
+        d.role in ['student', 'teacher', 'admin'] &&
+        d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 80 &&
+        (!('department' in d) || (d.department is string && d.department.size() <= 80)) &&
+        d.assignedSubjects is list && d.assignedSubjects.size() <= 12 &&
+        d.active is bool &&
+        isValidEmail(d.grantedBy) &&
+        d.createdAt is number && d.createdAt > 0 &&
+        d.updatedAt is number && d.updatedAt > 0 &&
+        (resource == null || d.createdAt == resource.data.createdAt);
+    }
+
+    function isValidTelemetrySummary(userId) {
+      let d = request.resource.data;
+      return d.keys().hasAll([
+          'uid', 'email', 'displayName', 'role', 'batch', 'platform', 'appVersion',
+          'lastActiveAt', 'updatedAt', 'projectedSgpa', 'overallPct',
+          'topicsTotal', 'topicsCompleted', 'topicsLearning',
+          'labsTotal', 'labsSigned', 'labsExecuted',
+          'mcqAttemptsCount', 'mcqQuestionsAnswered', 'mcqAvgAccuracyPct',
+          'videosTotal', 'videosCompleted', 'totalWatchMinutes', 'totalSkipAttempts',
+          'ptAttended', 'ptMissed', 'ptAtRisk', 'iksPct', 'subjectBreakdown',
+          'teacherSessions', 'noticesPublished', 'lastReviewedBatch', 'subjectsInspected'
+        ]) &&
+        d.keys().hasOnly([
+          'uid', 'email', 'displayName', 'role', 'batch', 'platform', 'appVersion',
+          'lastActiveAt', 'updatedAt', 'projectedSgpa', 'overallPct',
+          'topicsTotal', 'topicsCompleted', 'topicsLearning',
+          'labsTotal', 'labsSigned', 'labsExecuted',
+          'mcqAttemptsCount', 'mcqQuestionsAnswered', 'mcqAvgAccuracyPct',
+          'videosTotal', 'videosCompleted', 'totalWatchMinutes', 'totalSkipAttempts',
+          'ptAttended', 'ptMissed', 'ptAtRisk', 'iksPct', 'subjectBreakdown',
+          'teacherSessions', 'noticesPublished', 'lastReviewedBatch', 'subjectsInspected'
+        ]) &&
+        uidMatches(userId) &&
+        uidNotModified() &&
+        isValidEmail(d.email) &&
+        d.email.lower() == authEmailLower() &&
+        d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 80 &&
+        isAuthorizedRoleClaim(d.role) &&
+        isValidBatch(d.batch) &&
+        isValidPlatform(d.platform) &&
+        d.appVersion is string && d.appVersion.size() >= 1 && d.appVersion.size() <= 24 &&
+        d.lastActiveAt is number && d.lastActiveAt > 0 &&
+        d.updatedAt is number && d.updatedAt > 0 &&
+        d.projectedSgpa is number && d.projectedSgpa >= 0 && d.projectedSgpa <= 10 &&
+        d.overallPct is number && d.overallPct >= 0 && d.overallPct <= 100 &&
+        d.topicsTotal is number && d.topicsTotal >= 0 && d.topicsTotal <= 500 &&
+        d.topicsCompleted is number && d.topicsCompleted >= 0 && d.topicsCompleted <= 500 &&
+        d.topicsLearning is number && d.topicsLearning >= 0 && d.topicsLearning <= 500 &&
+        d.labsTotal is number && d.labsTotal >= 0 && d.labsTotal <= 200 &&
+        d.labsSigned is number && d.labsSigned >= 0 && d.labsSigned <= 200 &&
+        d.labsExecuted is number && d.labsExecuted >= 0 && d.labsExecuted <= 200 &&
+        d.mcqAttemptsCount is number && d.mcqAttemptsCount >= 0 && d.mcqAttemptsCount <= 50000 &&
+        d.mcqQuestionsAnswered is number && d.mcqQuestionsAnswered >= 0 && d.mcqQuestionsAnswered <= 500000 &&
+        d.mcqAvgAccuracyPct is number && d.mcqAvgAccuracyPct >= 0 && d.mcqAvgAccuracyPct <= 100 &&
+        d.videosTotal is number && d.videosTotal >= 0 && d.videosTotal <= 500 &&
+        d.videosCompleted is number && d.videosCompleted >= 0 && d.videosCompleted <= 500 &&
+        d.totalWatchMinutes is number && d.totalWatchMinutes >= 0 && d.totalWatchMinutes <= 100000 &&
+        d.totalSkipAttempts is number && d.totalSkipAttempts >= 0 && d.totalSkipAttempts <= 100000 &&
+        d.ptAttended is number && d.ptAttended >= 0 && d.ptAttended <= 60 &&
+        d.ptMissed is number && d.ptMissed >= 0 && d.ptMissed <= 60 &&
+        d.ptAtRisk is bool &&
+        d.iksPct is number && d.iksPct >= 0 && d.iksPct <= 100 &&
+        d.subjectBreakdown is list && d.subjectBreakdown.size() <= 16 &&
+        d.teacherSessions is number && d.teacherSessions >= 0 && d.teacherSessions <= 100000 &&
+        d.noticesPublished is number && d.noticesPublished >= 0 && d.noticesPublished <= 10000 &&
+        d.lastReviewedBatch is string && d.lastReviewedBatch.size() <= 16 &&
+        d.subjectsInspected is list && d.subjectsInspected.size() <= 16;
+    }
+
+    function isValidActivityEvent(eventId) {
+      let d = request.resource.data;
+      return d.keys().hasAll([
+          'id', 'uid', 'email', 'displayName', 'role', 'eventType',
+          'targetId', 'detail', 'platform', 'createdAt'
+        ]) &&
+        d.keys().hasOnly([
+          'id', 'uid', 'email', 'displayName', 'role', 'eventType',
+          'targetId', 'detail', 'platform', 'createdAt'
+        ]) &&
+        d.id is string && d.id == eventId && d.id.size() >= 4 && d.id.size() <= 128 &&
+        d.uid is string && d.uid == request.auth.uid &&
+        isValidEmail(d.email) && d.email.lower() == authEmailLower() &&
+        d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 80 &&
+        isAuthorizedRoleClaim(d.role) &&
+        d.eventType in [
+          'session_start',
+          'sync_completed',
+          'video_progress',
+          'video_completed',
+          'video_skip_blocked',
+          'mcq_submitted',
+          'lab_updated',
+          'teacher_session_start',
+          'teacher_batch_filtered',
+          'teacher_student_viewed',
+          'teacher_notice_published',
+          'teacher_visual_projected',
+          'admin_grant_updated'
+        ] &&
+        d.targetId is string && d.targetId.size() <= 120 &&
+        d.detail is string && d.detail.size() <= 180 &&
+        isValidPlatform(d.platform) &&
+        d.createdAt is number && d.createdAt > 0;
+    }
+
+    function isValidClassNotice(noticeId) {
+      let d = request.resource.data;
+      return d.keys().hasAll([
+          'id', 'title', 'body', 'category', 'targetBatch', 'subjectId',
+          'dueDateIso', 'pinned', 'authorUid', 'authorName', 'authorEmail',
+          'createdAt', 'updatedAt'
+        ]) &&
+        d.keys().hasOnly([
+          'id', 'title', 'body', 'category', 'targetBatch', 'subjectId',
+          'dueDateIso', 'pinned', 'authorUid', 'authorName', 'authorEmail',
+          'createdAt', 'updatedAt'
+        ]) &&
+        d.id is string && d.id == noticeId && d.id.size() >= 4 && d.id.size() <= 128 &&
+        d.title is string && d.title.size() >= 2 && d.title.size() <= 140 &&
+        d.body is string && d.body.size() >= 2 && d.body.size() <= 1200 &&
+        d.category in ['viva', 'lab', 'test', 'exam', 'pe', 'general'] &&
+        d.targetBatch in ['ALL', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'] &&
+        d.subjectId is string && d.subjectId.size() >= 1 && d.subjectId.size() <= 64 &&
+        d.dueDateIso is string && d.dueDateIso.size() <= 24 &&
+        d.pinned is bool &&
+        d.authorUid is string && d.authorUid.size() >= 4 && d.authorUid.size() <= 128 &&
+        d.authorName is string && d.authorName.size() >= 1 && d.authorName.size() <= 80 &&
+        isValidEmail(d.authorEmail) &&
+        d.createdAt is number && d.createdAt > 0 &&
+        d.updatedAt is number && d.updatedAt > 0;
+    }
+
     // ---------------------------------------------------------------
-    // Owner-Only User Sync Collections
+    // Owner-Only User Sync Collections (100% Backwards-Compatible v1.4+)
     // ---------------------------------------------------------------
     match /users/{userId}/profile/{profileDoc} {
       allow read: if isOwner(userId);
@@ -176,6 +392,43 @@ service cloud.firestore {
       allow read: if isOwner(userId);
       allow create, update: if isOwner(userId) && isValidCursor(userId);
       allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // v1.5.0 RBAC Grants, Telemetry Rollups, Activity Feed & Notices
+    // ---------------------------------------------------------------
+    match /role_grants/{emailId} {
+      allow get: if isAuthenticated() && (authEmailLower() == emailId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidRoleGrant(emailId);
+      allow delete: if isAdmin() && emailId != authEmailLower();
+    }
+
+    match /telemetry_summary/{userId} {
+      allow read: if isOwner(userId) || isAdmin() || (isTeacher() && resource.data.role == 'student');
+      allow create, update: if isOwner(userId) && isValidTelemetrySummary(userId);
+      allow delete: if isAdmin();
+    }
+
+    match /activity_feed/{eventId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() && isValidActivityEvent(eventId);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /class_notices/{noticeId} {
+      allow read: if isAuthenticated();
+      allow create: if (isTeacher() || isAdmin()) &&
+        isValidClassNotice(noticeId) &&
+        request.resource.data.authorUid == request.auth.uid &&
+        request.resource.data.authorEmail.lower() == authEmailLower();
+      allow update: if (isAdmin() || (isTeacher() && resource.data.authorUid == request.auth.uid)) &&
+        isValidClassNotice(noticeId) &&
+        request.resource.data.authorUid == resource.data.authorUid &&
+        request.resource.data.authorEmail == resource.data.authorEmail &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin() || (isTeacher() && resource.data.authorUid == request.auth.uid);
     }
   }
 }
