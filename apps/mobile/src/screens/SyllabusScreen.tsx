@@ -24,7 +24,9 @@ interface Props {
     currentSec: number;
     durationSec: number;
     deltaWatchedSec: number;
+    forceComplete?: boolean;
   }) => { wasSkipBlocked: boolean; snapBackSec: number | null; justCompleted: boolean };
+  onAddQuickNote?: (subjectId: string, title: string, markdownBody: string) => string;
 }
 
 const STATUS_META: Record<TopicMasteryStatus, { label: string; tone: BadgeTone }> = {
@@ -38,7 +40,13 @@ type ListItem =
   | { kind: 'unit'; id: string; title: string; hours: number; unitNumber: number }
   | { kind: 'topic'; id: string; topic: SyllabusTopic };
 
-export function SyllabusScreen({ db, isOnline, onCycleTopic, onSampleVideoProgress }: Props) {
+export function SyllabusScreen({
+  db,
+  isOnline,
+  onCycleTopic,
+  onSampleVideoProgress,
+  onAddQuickNote,
+}: Props) {
   const [selectedSubId, setSelectedSubId] = useState(db.subjects[0]?.id ?? 'sub-c');
   const [query, setQuery] = useState('');
   const [watchingTopic, setWatchingTopic] = useState<SyllabusTopic | null>(null);
@@ -260,6 +268,17 @@ export function SyllabusScreen({ db, isOnline, onCycleTopic, onSampleVideoProgre
         progress={watchingTopic ? videoProgressMap.get(watchingTopic.id) : undefined}
         isOnline={isOnline}
         onSampleProgress={onSampleVideoProgress}
+        onPinNote={
+          onAddQuickNote && watchingTopic
+            ? ({ topicCode, topicTitle, timestampSec, videoTitle }) => {
+                onAddQuickNote(
+                  watchingTopic.subjectId,
+                  `Lecture Note — Topic ${topicCode} (${formatDurationSeconds(timestampSec)})`,
+                  `### Topic ${topicCode}: ${topicTitle}\n\n- **Lecture:** ${videoTitle}\n- **Timestamp:** \`${formatDurationSeconds(timestampSec)}\`\n\nNotes:\n- `,
+                );
+              }
+            : undefined
+        }
         onClose={() => setWatchingTopic(null)}
       />
     </View>

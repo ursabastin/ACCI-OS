@@ -13,6 +13,7 @@ import {
   createCetAttempt,
   createEmptySnapshot,
   evaluateWatchSample,
+  extractYouTubeVideoId,
   getQuestionsForBank,
   getVideoForTopic,
   getVisualById,
@@ -192,7 +193,13 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
     expect(skipAttempt.snapBackSec).toBe(2);
     expect(skipAttempt.progress.skipAttempts).toBe(1);
 
-    // Reaching 85% legitimately completes the focus lecture
+    // URL extraction helper for inline Embed Error 101/150 recovery
+    expect(extractYouTubeVideoId('https://www.youtube.com/watch?v=W7V6NXuKSxA')).toBe('W7V6NXuKSxA');
+    expect(extractYouTubeVideoId('https://youtu.be/W7V6NXuKSxA?si=abc')).toBe('W7V6NXuKSxA');
+    expect(extractYouTubeVideoId('W7V6NXuKSxA')).toBe('W7V6NXuKSxA');
+    expect(extractYouTubeVideoId('not a valid video!')).toBeNull();
+
+    // Reaching 95% legitimately completes the focus lecture (86% is NOT yet verified)
     let cur = skipAttempt.progress;
     for (let sec = 4; sec <= 86; sec += 2) {
       cur = evaluateWatchSample(cur, {
@@ -205,8 +212,21 @@ describe('@bca/core — Semester 1 Pack, SGPA, CET Engine & Dual Sync', () => {
         nowMs: 2000 + sec * 1000,
       }).progress;
     }
+    expect(cur.isCompleted).toBe(false);
+
+    for (let sec = 88; sec <= 96; sec += 2) {
+      cur = evaluateWatchSample(cur, {
+        topicId: 'sub-c-t-1-1',
+        youtubeId: cur.youtubeId,
+        currentSec: sec,
+        durationSec: 100,
+        deltaWatchedSec: 2,
+        deviceId: 'win-test',
+        nowMs: 2000 + sec * 1000,
+      }).progress;
+    }
     expect(cur.isCompleted).toBe(true);
-    expect(cur.completedPct).toBeGreaterThanOrEqual(85);
+    expect(cur.completedPct).toBeGreaterThanOrEqual(95);
 
     // Telemetry Rollup Summary check
     const snapWithVideo: AppDatabaseSnapshot = {

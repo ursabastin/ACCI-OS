@@ -190,6 +190,7 @@ function AppShell() {
             isOnline={store.isOnline}
             onCycleTopic={store.cycleTopicStatus}
             onSampleVideoProgress={store.recordVideoWatchSample}
+            onAddQuickNote={store.addQuickNote}
           />
         )}
 

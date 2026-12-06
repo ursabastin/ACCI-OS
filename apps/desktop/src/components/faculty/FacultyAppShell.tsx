@@ -276,10 +276,10 @@ export function FacultyAppShell({
   return (
     <div
       data-testid="faculty-desk-shell"
-      className="flex min-h-screen bg-[#F8F7F4] text-[#1C1917]"
+      className="flex h-full overflow-hidden bg-[#F8F7F4] text-[#1C1917]"
     >
       {/* Distinct Deep Academic Slate Faculty Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[256px] shrink-0 flex-col bg-[#1E3A4C] px-3.5 py-5 text-[#F8F7F4] md:flex">
+      <aside className="hidden h-full w-[256px] shrink-0 flex-col bg-[#1E3A4C] px-3.5 py-5 text-[#F8F7F4] md:flex">
         <div className="mb-6 flex items-center gap-3 px-2">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-sm">
             <img src="./brand-logo.png" alt="ACCI OS" className="h-full w-full object-contain" />
@@ -343,9 +343,9 @@ export function FacultyAppShell({
         </div>
       </aside>
 
-      {/* Main Faculty Workspace */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-[#E5E0D5] bg-[#F8F7F4]/95 px-6 backdrop-blur-md">
+      {/* Main Faculty Workspace — App-Frame scroll */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#E5E0D5] bg-[#F8F7F4]/95 px-6 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <h2 className="text-[15px] font-bold tracking-tight text-[#1E3A4C]">
               {FACULTY_NAV.find((n) => n.id === tab)?.label}
@@ -367,7 +367,8 @@ export function FacultyAppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1320px] flex-1 space-y-6 px-6 py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <main className="mx-auto w-full max-w-[1320px] space-y-6 px-6 py-6">
           {/* ── TAB 1: CLASS PULSE ───────────────────────────────────────────── */}
           {tab === 'pulse' && (
             <>
@@ -1183,7 +1184,8 @@ export function FacultyAppShell({
               )}
             </div>
           )}
-        </main>
+          </main>
+        </div>
       </div>
 
       {lightboxIdx !== null && (

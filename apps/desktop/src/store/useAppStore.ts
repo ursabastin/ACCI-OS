@@ -908,6 +908,7 @@ export function useAppStore() {
       currentSec: number;
       durationSec: number;
       deltaWatchedSec: number;
+      forceComplete?: boolean;
     }) => {
       const existing = (db.videoProgress ?? []).find((v) => v.topicId === sample.topicId);
       const result = evaluateWatchSample(existing, {

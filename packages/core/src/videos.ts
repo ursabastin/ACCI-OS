@@ -7,7 +7,7 @@ const videoByTopicMap = new Map<string, TopicVideoMeta>(
   TOPIC_VIDEOS.map((v) => [v.topicId, v]),
 );
 
-export const VIDEO_COMPLETION_THRESHOLD_PCT = 85;
+export const VIDEO_COMPLETION_THRESHOLD_PCT = 95;
 export const VIDEO_SKIP_TOLERANCE_SEC = 2.5;
 
 export function getVideoForTopic(topicId: string | null | undefined): TopicVideoMeta | undefined {
@@ -18,6 +18,28 @@ export function getVideoForTopic(topicId: string | null | undefined): TopicVideo
 export function getVideosForSubject(subjectId: string): TopicVideoMeta[] {
   if (subjectId === 'ALL' || subjectId === 'all') return TOPIC_VIDEOS;
   return TOPIC_VIDEOS.filter((v) => v.subjectId === subjectId);
+}
+
+/**
+ * Extracts a clean 11-character YouTube video ID from any full URL, short youtu.be link,
+ * embed URL, Shorts URL, or raw 11-char ID (used for inline embed-error recovery).
+ */
+export function extractYouTubeVideoId(input: string | null | undefined): string | null {
+  const raw = String(input ?? '').trim();
+  if (!raw) return null;
+  if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+  const patterns = [
+    /[?&]v=([a-zA-Z0-9_-]{11})/,
+    /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+    /youtube(?:-nocookie)?\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
+  ];
+  for (const re of patterns) {
+    const m = raw.match(re);
+    if (m?.[1]) return m[1];
+  }
+  return null;
 }
 
 export function formatDurationSeconds(totalSeconds: number): string {
@@ -40,9 +62,9 @@ export interface WatchSampleResult {
 
 /**
  * Pure deterministic Anti-Skip Forward Guard & Watch Progress reducer.
- * - Allows continuous forward playback (`deltaSec <= VIDEO_SKIP_TOLERANCE_SEC`) and ANY rewind.
- * - Blocks forward-scrubbing beyond `maxReachedSec + VIDEO_SKIP_TOLERANCE_SEC` and returns `snapBackSec`.
- * - Marks `isCompleted = true` once `completedPct >= 85%`.
+ * - Strict 1x forward tracking: allows continuous forward playback and ANY rewind.
+ * - Blocks forward-scrubbing beyond `maxReachedSec + VIDEO_SKIP_TOLERANCE_SEC` (2.5s) and returns `snapBackSec`.
+ * - Marks `isCompleted = true` once `completedPct >= 95%` (or on ENDED).
  */
 export function evaluateWatchSample(
   existing: VideoProgress | undefined,
@@ -54,6 +76,7 @@ export function evaluateWatchSample(
     deltaWatchedSec: number;
     deviceId: string;
     nowMs?: number;
+    forceComplete?: boolean;
   },
 ): WatchSampleResult {
   const now = sample.nowMs ?? Date.now();
@@ -66,8 +89,8 @@ export function evaluateWatchSample(
   const prevCompleted = existing?.isCompleted ?? false;
   const prevSkipAttempts = existing?.skipAttempts ?? 0;
 
-  // Forward jump guard: if the player jumped further ahead than maxReachedSec + tolerance
-  if (!prevCompleted && safeCurrent > prevMax + VIDEO_SKIP_TOLERANCE_SEC) {
+  // Forward jump guard: if the player jumped further ahead than maxReachedSec + 2.5s
+  if (!sample.forceComplete && !prevCompleted && safeCurrent > prevMax + VIDEO_SKIP_TOLERANCE_SEC) {
     const blocked: VideoProgress = {
       id: existing?.id ?? `vprog-${sample.topicId}`,
       topicId: sample.topicId,
@@ -75,7 +98,9 @@ export function evaluateWatchSample(
       watchedSeconds: existing?.watchedSeconds ?? 0,
       maxReachedSec: prevMax,
       durationSec: safeDuration,
-      completedPct: existing?.completedPct ?? Math.min(100, Math.round((prevMax / safeDuration) * 100)),
+      completedPct:
+        existing?.completedPct ??
+        Math.min(100, Math.round((prevMax / safeDuration) * 100)),
       isCompleted: prevCompleted,
       skipAttempts: prevSkipAttempts + 1,
       lastWatchedAt: now,
@@ -91,14 +116,17 @@ export function evaluateWatchSample(
     };
   }
 
-  const nextMax = Math.max(prevMax, safeCurrent);
+  const nextMax = sample.forceComplete ? safeDuration : Math.max(prevMax, safeCurrent);
   const safeDelta = Math.max(0, Math.min(10, sample.deltaWatchedSec));
   const nextWatched = Math.min(
     safeDuration * 3,
     Math.round((existing?.watchedSeconds ?? 0) + safeDelta),
   );
-  const pct = Math.min(100, Math.round((nextMax / safeDuration) * 100));
-  const isCompleted = prevCompleted || pct >= VIDEO_COMPLETION_THRESHOLD_PCT;
+  const pct = sample.forceComplete
+    ? 100
+    : Math.min(100, Math.round((nextMax / safeDuration) * 100));
+  const isCompleted =
+    prevCompleted || Boolean(sample.forceComplete) || pct >= VIDEO_COMPLETION_THRESHOLD_PCT;
 
   const progress: VideoProgress = {
     id: existing?.id ?? `vprog-${sample.topicId}`,

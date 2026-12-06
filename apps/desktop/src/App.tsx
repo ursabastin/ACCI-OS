@@ -132,10 +132,10 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F6F4EF] text-[#1C1917]">
+    <div className="flex h-full overflow-hidden bg-[#F6F4EF] text-[#1C1917]">
       {store.meta.showLaunchSplash !== false && <LaunchSplash />}
       {/* Fixed 248px Warm Parchment Studio Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-[#E6E1D6] bg-[#EFECE4] px-3.5 py-5 md:flex">
+      <aside className="hidden h-full w-[248px] shrink-0 flex-col border-r border-[#E6E1D6] bg-[#EFECE4] px-3.5 py-5 md:flex">
         <div className="mb-6 flex items-center gap-3 px-2">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] p-1.5">
             <img
@@ -213,10 +213,10 @@ export default function App() {
         </button>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean 56px Sticky Top Bar */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-[#E6E1D6] bg-[#F6F4EF]/95 px-6 backdrop-blur-md">
+      {/* Main Content Area — fixed header + inner scroll frame so Maximized video covers 100% */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Clean 56px Fixed Top Bar */}
+        <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#E6E1D6] bg-[#F6F4EF]/95 px-6 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <h2 className="text-[15px] font-bold tracking-tight text-[#1C1917]">{activeLabel}</h2>
             <span className="hidden rounded-md border border-[#E6E1D6] bg-white px-2 py-0.5 text-[11px] font-medium text-[#57534E] sm:inline">
@@ -273,8 +273,9 @@ export default function App() {
           ))}
         </div>
 
-        {/* Main Workspace Canvas */}
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-6 py-6">
+        {/* Inner Scrolling Workspace Canvas */}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <main className="mx-auto w-full max-w-[1320px] px-6 py-6">
           {tab === 'dashboard' && (
             <DashboardView
               db={store.db}
@@ -297,6 +298,7 @@ export default function App() {
               isOnline={store.isOnline}
               onUpdateTopic={store.updateTopicStatus}
               onSampleVideoProgress={store.recordVideoWatchSample}
+              onUpsertNote={store.upsertNote}
             />
           )}
           {tab === 'labs' && (
@@ -349,7 +351,8 @@ export default function App() {
               onUpdateProfile={store.updateStudentProfile}
             />
           )}
-        </main>
+          </main>
+        </div>
       </div>
 
       <CommandPalette

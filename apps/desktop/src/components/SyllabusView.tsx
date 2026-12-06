@@ -9,7 +9,7 @@ import {
   type VideoProgress,
 } from '@bca/core';
 import { SectionHeader, StatusBadge, SurfaceCard, type BadgeTone } from './ui/Primitives';
-import { FocusVideoPlayer } from './FocusVideoPlayer';
+import { FocusVideoPlayer, type VideoWindowMode } from './FocusVideoPlayer';
 
 interface Props {
   db: AppDatabaseSnapshot;
@@ -21,7 +21,16 @@ interface Props {
     currentSec: number;
     durationSec: number;
     deltaWatchedSec: number;
+    forceComplete?: boolean;
   }) => { wasSkipBlocked: boolean; snapBackSec: number | null; justCompleted: boolean };
+  onUpsertNote?: (note: {
+    subjectId: string;
+    unitId?: string | null;
+    topicId?: string | null;
+    title: string;
+    markdownBody: string;
+    isPinned?: boolean;
+  }) => string;
 }
 
 const STATUS_META: Record<TopicMasteryStatus, { label: string; tone: BadgeTone }> = {
@@ -32,10 +41,17 @@ const STATUS_META: Record<TopicMasteryStatus, { label: string; tone: BadgeTone }
 };
 const STATUS_ORDER: TopicMasteryStatus[] = ['not_started', 'learning', 'revised', 'exam_ready'];
 
-export function SyllabusView({ db, isOnline, onUpdateTopic, onSampleVideoProgress }: Props) {
+export function SyllabusView({
+  db,
+  isOnline,
+  onUpdateTopic,
+  onSampleVideoProgress,
+  onUpsertNote,
+}: Props) {
   const [selectedSubjectId, setSelectedSubjectId] = useState(db.subjects[0]?.id ?? '');
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [watchingTopicId, setWatchingTopicId] = useState<string | null>(null);
+  const [playerMode, setPlayerMode] = useState<VideoWindowMode>('normal');
   const [query, setQuery] = useState('');
 
   const selectedSubject = db.subjects.find((s) => s.id === selectedSubjectId) ?? db.subjects[0];
@@ -96,8 +112,11 @@ export function SyllabusView({ db, isOnline, onUpdateTopic, onSampleVideoProgres
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-      {/* Column 1 (3 cols): Clean Subject Rail */}
-      <SurfaceCard padded={false} className="overflow-hidden lg:col-span-3">
+      {/* Column 1 (3 cols): Clean Subject Rail — hidden only during Expanded Theater so same video DOM node spans full 12 cols */}
+      <SurfaceCard
+        padded={false}
+        className={`overflow-hidden ${playerMode === 'expanded' && watchingTopic ? 'lg:col-span-3 lg:order-2' : 'lg:col-span-3'}`}
+      >
         <div className="border-b border-[#EFECE4] bg-[#FAF8F4] px-4 py-3">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#78716C]">
             Semester I Curriculum ({db.subjects.length})
@@ -145,8 +164,12 @@ export function SyllabusView({ db, isOnline, onUpdateTopic, onSampleVideoProgres
         </div>
       </SurfaceCard>
 
-      {/* Column 2 (6 cols): Inline Focus Lecture Player + Verbatim Units & Topics Table */}
-      <div className="space-y-4 lg:col-span-6">
+      {/* Column 2: Normal 6 cols -> Expanded Theater 12 cols (SAME DOM NODE — ZERO YT.Player remount!) */}
+      <div
+        className={`space-y-4 ${
+          playerMode === 'expanded' && watchingTopic ? 'lg:col-span-12 lg:order-1' : 'lg:col-span-6'
+        }`}
+      >
         {selectedSubject && (
           <SurfaceCard>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -180,7 +203,7 @@ export function SyllabusView({ db, isOnline, onUpdateTopic, onSampleVideoProgres
           </SurfaceCard>
         )}
 
-        {/* Active In-App Focus Video Player (Anti-Skip + Unified Offline Logo Card) */}
+        {/* Active In-App Focus Video Player (Strict 1x Lock + 4 Persistent Modes + Unified Offline Logo Card) */}
         {watchingTopic && watchingVideo && (
           <FocusVideoPlayer
             video={watchingVideo}
@@ -188,8 +211,28 @@ export function SyllabusView({ db, isOnline, onUpdateTopic, onSampleVideoProgres
             topicTitle={watchingTopic.verbatimText}
             progress={videoProgressMap.get(watchingTopic.id)}
             isOnline={isOnline}
+            endSec={null}
+            windowMode={playerMode}
+            onWindowModeChange={setPlayerMode}
             onSampleProgress={onSampleVideoProgress}
-            onClose={() => setWatchingTopicId(null)}
+            onPinNote={
+              onUpsertNote
+                ? ({ topicCode, topicTitle, timestampSec, videoTitle }) => {
+                    onUpsertNote({
+                      subjectId: watchingTopic.subjectId,
+                      unitId: watchingTopic.unitId,
+                      topicId: watchingTopic.id,
+                      title: `Lecture Note — Topic ${topicCode} (${formatDurationSeconds(timestampSec)})`,
+                      markdownBody: `### Topic ${topicCode}: ${topicTitle}\n\n- **Lecture:** ${videoTitle}\n- **Timestamp:** \`${formatDurationSeconds(timestampSec)}\`\n\nKey takeaway:\n- `,
+                      isPinned: true,
+                    });
+                  }
+                : undefined
+            }
+            onClose={() => {
+              setPlayerMode('normal');
+              setWatchingTopicId(null);
+            }}
           />
         )}
 
@@ -290,8 +333,14 @@ export function SyllabusView({ db, isOnline, onUpdateTopic, onSampleVideoProgres
         })}
       </div>
 
-      {/* Column 3 (3 cols): Topic Inspector Panel */}
-      <SurfaceCard className="sticky top-20 space-y-5 lg:col-span-3">
+      {/* Column 3 (3 cols): Topic Inspector Panel — pushes below during Expanded Theater */}
+      <SurfaceCard
+        className={`space-y-5 ${
+          playerMode === 'expanded' && watchingTopic
+            ? 'lg:col-span-9 lg:order-3'
+            : 'sticky top-6 lg:col-span-3'
+        }`}
+      >
         <SectionHeader
           title="Topic Inspector"
           subtitle="Mastery, focus lecture & linked material"
